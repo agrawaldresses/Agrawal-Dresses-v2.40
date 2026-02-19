@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/icons/logo.jpg" type="image/x-icon">
+  <title>Stock Manager</title>
+  <meta name="robots" content="index, follow" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/index.css">
+  <link rel="stylesheet" href="/css/product.css">
+
+  <style>
+    .chart {
+      max-width: 94%;
+      height: calc(100vh - 128px);
+      overflow-y: auto;
+      overflow-x: auto;
+      margin: 16px auto;
+      border-radius: 12px;
+
+    }
+
+    .chart table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      /* table-layout: fixed; */
+    }
+
+    .chart th,
+    .chart td {
+      padding: 10px 16px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+      min-width: 80px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+    }
+
+    .chart th {
+      background-color: #343a40;
+      color: white;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .chart td:first-child {
+      font-weight: 500;
+      background-color: #f1f1f1;
+    }
+
+    .chart tr:hover td {
+      background-color: #f0f8ff;
+    }
+
+    /* Quantity color codes */
+
+
+    .text-green {
+      color: #28a745;
+      font-weight: bold;
+    }
+
+    .text-yellow {
+      color: #ffc107;
+      font-weight: bold;
+    }
+
+    .text-red {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+
+    @media (max-width: 768px) {
+
+      .chart th,
+      .chart td {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <nav class="nav">
+    <div class="l-nav">&nbsp; Agrawal Dresses</div>
+    <div class="r-nav">
+
+    </div>
+  </nav>
+  <div class="content">
+
+    <div class="toggle-container" id="toggle-container">
+      <label for="seasonToggle">Item:</label>
+      <select id="seasonToggle" onchange="ReloadProducts()">
+        <option value="Summer" selected>Regular</option>
+        <option value="Winter">Winter</option>
+        <option value="Other">Other Item</option>
+      </select>
+    </div>
+
+
+    <!-- Order Form -->
+    <form id="orderForm">
+      <h2>Place Order</h2>
+
+      <div><input type="text" name="name" id="customer-name" placeholder="Customer Name" style="width: 98%;" required></div>
+
+      <div style="align-items: center;">
+        <p>+91</p>
+        <input type="number" name="mobileNumber" id="customer-number" placeholder="Mobile Number" style="width: calc(92% - 32px);" required>
+      </div>
+      <div>
+        <label for="OrderProduct">Select Product:</label>
+        <select id="OrderProduct" required>
+          <option value="">Select Product</option>
+        </select>
+
+        <label for="OrderSize">Select Size:</label>
+        <select id="OrderSize" style="width: 96px;" required>
+          <option value="">Size</option>
+        </select>
+      </div>
+      <div>
+        <label for="OrderQuantity">Quantity to Add:</label>
+        <input type="number" id="OrderQuantity" min="1" max="5" placeholder="Enter Quantity" required />
+
+        <button type="submit">Add</button>
+
+      </div>
+
+
+
+    </form>
+
+    <div id="order-list" class="chart">
+
+    </div>
+
+    <!-- <form id="whatsappForm">
+            <input type="text" id="to" placeholder="Recipient Number (e.g. 919876543210)" required>
+            <input type="text" id="name" placeholder="Recipient Name" required>
+            <button type="submit">Send Template</button>
+          </form>
+          <div id="response"></div> -->
+
+  </div>
+
+  <%- include('components/footer-structure') %>
+  <%- include('components/loader') %>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      SetUpFooter(4)
+      loadProducts(document.getElementById('OrderProduct'))
+      loadOrders()
+
+    });
+
+    async function loadProducts(productList) {
+      const seasonToggle = document.getElementById('seasonToggle');
+      const season = seasonToggle.value;
+      let products = [];
+
+      if (season === 'Other') {
+        // Local products for "Other" category (no server request)
+        products=[{ name: 'Readymade Tie' }, { name: 'Regular Tie' }, { name: 'Regular Socks' }, { name: 'Red Strip White Socks' }, { name: 'Yellow Strip White Socks' }, { name: 'Blue Strip White Socks' }, { name: 'Green Strip White Socks' }, { name: 'Kids Regular Socks' }, { name: 'Regular Red Belt' }, { name: 'Regular Yellow Belt' }, { name: 'Regular Blue Belt' }, { name: 'Regular Green Belt' }, { name: 'Kids Regular Belt' }];
+      } else {
+        // Fetch from server for other seasons
+        const url = season === 'Summer' ? '/list/regular-products' : '/list/winter-products';
+        try {
+          const res = await fetch(url);
+          products = await res.json();
+        } catch (err) {
+          console.error('Failed to fetch products:', err);
+          return;
+        }
+      }
+
+      // Populate the product dropdown
+      productList.innerHTML = `<option value="">Select Product</option>`;
+      products.forEach(product => {
+        const option = document.createElement('option');
+        option.value = product.name;
+        option.textContent = product.name;
+        productList.appendChild(option);
+      });
+    }
+
+
+    async function ReloadProducts() {
+      await loadProducts(document.getElementById('OrderProduct'))
+
+    }
+
+    const sizes = [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46];
+
+const ordersizeSelect = document.getElementById('OrderSize');
+const productSelect = document.getElementById('OrderProduct');
+
+// 🟢 When product is selected, load available sizes
+productSelect.addEventListener('change', () => {
+  const productName = productSelect.value.trim();
+  ordersizeSelect.innerHTML = `<option value="">Size</option>`;
+
+  let availableSizes = [];
+
+  if (productName.includes('Tie')) {
+    // If product is Tie or Readymade Tie
+    availableSizes = ['Free'];
+  } else if (productName.includes('Socks')) {
+    // If product is any type of Socks
+    availableSizes = [3, 4, 5, 6, 7, 8];
+  } else {
+    // All other products
+    availableSizes = sizes;
+  }
+
+  // Populate dropdown
+  availableSizes.forEach(size => {
+    const option = document.createElement('option');
+    option.value = size;
+    option.textContent = size === 'Free' ? 'Free Size' : `Size ${size}`;
+    ordersizeSelect.appendChild(option);
+  });
+});
+
+
+    //Place the Order Form
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const customerName = document.getElementById('customer-name').value.trim();
+      const customerNumber = document.getElementById('customer-number').value.trim();
+      const productName = productSelect.value;
+      const size = ordersizeSelect.value;
+      const quantityToOrder = parseInt(document.getElementById('OrderQuantity').value);
+      document.getElementById('loading-overlay').style.display = 'flex';
+
+      if (!productName || !size || isNaN(quantityToOrder) || quantityToOrder <= 0) {
+        alert("Please fill all fields correctly.");
+        return;
+      }
+
+      const res = await fetch(`/create-order`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          customerName,
+          customerNumber,
+          productName,
+          size,
+          quantityToOrder
+        })
+      });
+
+      const result = await res.json();
+      document.getElementById('loading-overlay').style.display = 'none';
+
+      alert(result.message || 'Order Placed.');
+
+      // Reset
+      document.getElementById('orderForm').reset();
+      ordersizeSelect.innerHTML = `<option value="">Size</option>`;
+      loadOrders()
+    });
+
+    //Load Orders
+    async function loadOrders() {
+      try {
+        // 1. Fetch data from API
+        const res = await fetch('/all-orders'); // adjust URL if needed
+        if (!res.ok) throw new Error('Failed to fetch orders');
+        const orders = await res.json();
+
+        // 2. Start building table HTML
+        let html = `
+                        <h2> Order List </h2>
+      <table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%;">
+        <thead>
+          <tr style="background: #f2f2f2;">
+            <th style="min-width:52px" >Date</th>
+             <th>Product</th>
+            <th style="min-width:22px" >Size</th>
+            <th style="min-width:22px" >Qnt.</th>
+            <th>Customer</th>
+            <th>Mobile No.</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+        // 3. Add rows for each order
+        orders.forEach(order => {
+          // Format date as dd-mm-yy
+          const d = new Date(order.timeOfOrder);
+          const day = String(d.getDate()).padStart(2, '0');
+          const month = String(d.getMonth() + 1).padStart(2, '0'); // month is zero-based
+          const year = String(d.getFullYear()).slice(-2);
+          const dateFormatted = `${day}-${month}-${year}`;
+
+          // First name only
+          const firstName = order.name.split(' ')[0];
+
+          // Status color class
+          let statusClass = 'text-yellow';
+          if (order.orderStatus.toLowerCase() === 'completed') {
+            statusClass = 'text-green';
+          } else if (order.orderStatus.toLowerCase() === 'cancelled') {
+            statusClass = 'text-red';
+          }
+
+          html += `
+    <tr>
+      <td style="min-width:52px" >${dateFormatted}</td>
+        <td>${order.item}</td>
+      <td style="min-width:22px" >${order.itemSize}</td>
+      <td style="min-width:22px" >${order.quantity}</td>
+      <td>${firstName}</td>
+      <td>${order.mobileNumber}</td>
+      <td class="${statusClass}">${order.orderStatus}</td>
+    </tr>
+  `;
+        });
+
+
+        html += `</tbody></table>`;
+
+        // 4. Inject into div
+        document.getElementById('order-list').innerHTML = html;
+
+      } catch (err) {
+        console.error('Error loading orders:', err);
+        document.getElementById('order-list').innerHTML = `<p style="color:red;">Failed to load orders.</p>`;
+      }
+    }
+
+
+    //                 document.getElementById('whatsappForm').addEventListener('submit', async function (e) {
+    //   e.preventDefault();
+
+    //   const to = document.getElementById('to').value.trim();
+    //   const name = document.getElementById('name').value.trim();
+    //   const responseDiv = document.getElementById('response');
+
+    //   if (!to || !name) {
+    //     responseDiv.textContent = "Please enter both number and name.";
+    //     return;
+    //   }
+
+    //   try {
+    //     const res = await fetch('/send-message', {
+    //       method: 'POST',
+    //       headers: { 'Content-Type': 'application/json' },
+    //       body: JSON.stringify({ to, name })
+    //     });
+
+    //     const data = await res.json();
+    //     if (res.ok) {
+    //       responseDiv.textContent = "Template message sent successfully!";
+    //       responseDiv.style.color = "green";
+    //     } else {
+    //       responseDiv.textContent = "Error: " + (data.error || "Unknown error");
+    //       responseDiv.style.color = "red";
+    //     }
+    //   } catch (err) {
+    //     console.error(err);
+    //     responseDiv.textContent = "Failed to connect to server.";
+    //     responseDiv.style.color = "red";
+    //   }
+    // });
+  </script>
+</body>
+
+</html>

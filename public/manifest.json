@@ -1,0 +1,23 @@
+{
+    "name": "Stock Manager",
+    "short_name": "Stock Manager",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#ccd5ae",
+    "orientation": "portrait",
+    "lang": "en-US",
+    "description": "Created by TZ Creations. Developed by Tejas Agrawal.",
+    "icons": [
+      {
+        "src": "/icons/logo.png",
+        "sizes": "960x960",
+        "type": "image/png"
+      }
+    ],
+    "categories": ["shopping", "marketplace","lifestyle","social"]
+  }
+  
+    
+    

@@ -1,0 +1,384 @@
+<style>
+  #overlay {
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    display: none;
+    align-items: end;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    z-index: 100;
+  }
+
+  #p-menu {
+    width: 100%;
+    height: 0vh;
+    background-color: rgb(32, 32, 32);
+    display: none;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    position: relative;
+    border-top-left-radius: 30px;
+    border-top-right-radius: 30px;
+    transition: 0.5s ease-out;
+    overflow: hidden;
+  }
+
+  .stclose {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    z-index: 10;
+  }
+
+  .c-head {
+    font-size: 30px;
+    color: white;
+    font-family: "Sedan SC";
+    width: 70%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .p-options {
+    width: 75%;
+    display: flex;
+    flex-direction: column;
+    height: 60%;
+    justify-content: space-evenly;
+    padding-left: 15px;
+    background-color: rgb(51, 51, 51);
+    border-radius: 20px;
+  }
+
+  .p-pop {
+    width: 80%;
+    height: 80%;
+    display: flex;
+    align-items: center;
+    background-color: rgb(51, 51, 51);
+    padding-left: 15px;
+    border-radius: 15px;
+  }
+
+  .logs,
+  .app,
+  .logout {
+    display: flex;
+    align-items: center;
+    width: calc(100% - 15px);
+    border-bottom: 1px solid rgb(0, 0, 0);
+  }
+
+  .p-options button {
+    width: 190px;
+    height: 32px;
+    font-size: 16px;
+    color: white;
+    background-color: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    border-width: initial;
+    border-style: none;
+    border-color: initial;
+    border-image: initial;
+    border-radius: 15px;
+  }
+
+  a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+
+
+  #NewNotify {
+    display: none;
+    position: absolute;
+    background-color: #ff3040;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    top: 0px;
+    right: 2px;
+  }
+
+  .footer-wrapper {
+    width: 100%;
+    height: 48px;
+    background-color: #ccd5ae;
+    position: fixed;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border-top: 1px solid #26282a;
+    z-index: 99;
+  }
+
+  .footer-field {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .google-icon-font {
+    font-size: 30px;
+    font-weight: 110;
+    font-family: "Material Icons";
+    color: white;
+  }
+</style>
+
+<div class="footer-wrapper">
+
+  <div class="footer-field" id="home-btn">
+
+    <svg rpl="" height="24" icon-name="home-fill" viewBox="0 0 20 20" width="24" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="m19.724 6.765-9.08-6.11A1.115 1.115 0 0 0 9.368.647L.276 6.765a.623.623 0 0 0 .35 1.141h.444v10.001c.001.278.113.544.31.74.196.195.462.304.739.303h5.16a.704.704 0 0 0 .706-.707v-4.507c0-.76 1.138-1.475 2.02-1.475.882 0 2.02.715 2.02 1.475v4.507a.71.71 0 0 0 .707.707h5.16c.274-.001.538-.112.732-.307.195-.195.305-.46.306-.736v-10h.445a.618.618 0 0 0 .598-.44.625.625 0 0 0-.25-.702Z"
+        fill="none" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+
+  </div>
+
+  <div class="footer-field" id="sale-btn">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+      <path d="M4 4h5V2H2v7h2V4zM4 15H2v7h7v-2H4v-5zM15 2v2h5v5h2V2h-7zM20 20h-5v2h7v-7h-2v5z" />
+      <path d="M6 11h5V6H6zm2-3h1v1H8zM18 6h-5v5h5zm-2 3h-1V8h1zM18 13h-5v5h5zm-2 3h-1v-1h1zM6 18h5v-5H6zm2-3h1v1H8z" />
+    </svg>
+  </div>
+
+
+  <div class="footer-field" id="add-product-btn">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" style="enable-background:new 0 0 128 128"
+      xml:space="preserve" width="22px">
+      <path style="fill:#000000"
+        d="M128 63.954c0 2.006-.797 3.821-2.136 5.127-1.308 1.337-3.125 2.133-5.166 2.133H71.302v49.356c0 4.012-3.284 7.292-7.302 7.292-2.009 0-3.827-.828-5.166-2.134-1.308-1.337-2.136-3.152-2.136-5.159V71.214H7.302c-4.05 0-7.302-3.248-7.302-7.26 0-2.006.797-3.853 2.136-5.159a7.279 7.279 0 0 1 5.166-2.134h49.395V7.306c0-4.012 3.284-7.26 7.302-7.26 2.009 0 3.827.828 5.166 2.133a7.238 7.238 0 0 1 2.136 5.127v49.356h49.395A7.276 7.276 0 0 1 128 63.954z">
+      </path>
+    </svg>
+  </div>
+
+  <div class="footer-field" id="customer-order-btn">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22px">
+      <g data-name="16-support" stroke="black" stroke-width="0">
+        <path
+          d="M24.714 40H20v-2h4.714c3.8 0 4.87-2.538 5.169-4h-14.6A5.155 5.155 0 0 0 10 39H8a7.156 7.156 0 0 1 7.286-7H31a1 1 0 0 1 1 1 6.868 6.868 0 0 1-7.286 7z" />
+        <path
+          d="M32 48H11a3 3 0 0 1-3-3v-3h2v3a1 1 0 0 0 1 1h20.7l13.964-9.182a.962.962 0 0 0-.011-1.467 1.467 1.467 0 0 0-1.7-.146l-10.438 6.35a1.006 1.006 0 0 1-1 .025l-5-2.7.952-1.76 4.5 2.428L42.92 33.5a3.438 3.438 0 0 1 4.08.374 2.964 2.964 0 0 1-.076 4.5 1.066 1.066 0 0 1-.1.076l-14.273 9.386A1.015 1.015 0 0 1 32 48z" />
+        <path
+          d="M9 47H1a1 1 0 0 1-1-1V36a1 1 0 0 1 1-1h9v2H2v8h7zM20 27a1 1 0 0 1-.707-.293L14.586 22H5a5.006 5.006 0 0 1-5-5V5a5.006 5.006 0 0 1 5-5h20a5.006 5.006 0 0 1 5 5v12a5.006 5.006 0 0 1-5 5h-4v4a1 1 0 0 1-.617.924A.987.987 0 0 1 20 27zM5 2a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a1 1 0 0 1 .707.293L19 23.586V21a1 1 0 0 1 1-1h5a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3z" />
+        <path
+          d="M35 32a.987.987 0 0 1-.383-.076A1 1 0 0 1 34 31v-3h-7a1 1 0 0 1-1-1v-3h2v2h7a1 1 0 0 1 1 1v1.586l2.293-2.293A1 1 0 0 1 39 26h7V14H32v-2h15a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7.586l-3.707 3.707A1 1 0 0 1 35 32z" />
+        <path
+          d="M42 19h2v2h-2zM32 19h8v2h-8zM7 14a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm0-4a1 1 0 1 0 1 1 1 1 0 0 0-1-1zM15 14a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm0-4a1 1 0 1 0 1 1 1 1 0 0 0-1-1zM23 14a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm0-4a1 1 0 1 0 1 1 1 1 0 0 0-1-1z" />
+      </g>
+    </svg>
+
+
+  </div>
+
+  <div class="footer-field" id="chart-btn" style="position: relative;">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" width="24px">
+      <defs>
+        <style>
+          .cls-1 {
+            fill: #231f20
+          }
+        </style>
+      </defs>
+      <g id="graph-bar">
+        <path class="cls-1" d="M23.5 23H2V1.5a.5.5 0 0 0-1 0v22a.5.5 0 0 0 .5.5h22a.5.5 0 0 0 0-1z" />
+        <path class="cls-1"
+          d="M4.5 22h4a.5.5 0 0 0 .5-.5v-10a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5zM5 12h3v9H5zM10.5 22h4a.5.5 0 0 0 .5-.5v-15a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5v15a.5.5 0 0 0 .5.5zM11 7h3v14h-3zM16.5 22h4a.5.5 0 0 0 .5-.5v-12a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5v12a.5.5 0 0 0 .5.5zm.5-12h3v11h-3z" />
+      </g>
+    </svg>
+    <div id="NewNotify"></div>
+  </div>
+
+
+
+
+
+
+  <% if (user) { %>
+    <div class="pt-profile" onclick="showprofile(1)">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="enable-background:new 0 0 32 32"
+        xml:space="preserve" width="30px">
+        <path
+          d="M16 31C7.729 31 1 24.271 1 16S7.729 1 16 1s15 6.729 15 15-6.729 15-15 15zm0-28C8.832 3 3 8.832 3 16s5.832 13 13 13 13-5.832 13-13S23.168 3 16 3z" />
+        <circle cx="16" cy="11.368" r="3.368" />
+        <path
+          d="M20.673 24h-9.346c-.83 0-1.502-.672-1.502-1.502v-.987a5.404 5.404 0 0 1 5.403-5.403h1.544a5.404 5.404 0 0 1 5.403 5.403v.987c0 .83-.672 1.502-1.502 1.502z" />
+      </svg>
+    </div>
+    <% } %>
+</div>
+
+
+<% if (user) { %>
+  <div id="overlay">
+    <div id="p-menu">
+      <div class="stclose">
+        <button class="clm" style="background-color: #ffa27f00;border: none;" onclick="showprofile(2)">
+          <span class="google-icon-font" style="font-size: 26px"> close </span>
+        </button>
+      </div>
+      <div class="c-head">
+        <div class="p-pop">
+          &nbsp;&nbsp;<%= user.name.split(' ')[0] %>
+              </div>
+            </div>
+      
+            <div class="p-options">
+              <div class="logs" onclick="window.location.href=' /logs'">
+            <span class="google-icon-font"> receipt </span>&nbsp;&nbsp;
+            <button>Logs</button>
+        </div>
+        <div class="app">
+          <span class="google-icon-font"> download </span>&nbsp;&nbsp;<button id="install-button"
+            onclick="install()">Install App</button>
+        </div>
+        <div class="logout">
+          <span class="google-icon-font"> logout </span>&nbsp;&nbsp;<button>
+            <a style="font-size: 16px" href="/auth/logout">Logout</a>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+    <script>
+      let rank = "<%= user ? user.status : '' %>";
+      if (rank !== "Admin" && rank !=="Manager") {
+        document.getElementById("chart-btn").style.display = "none";
+      }
+      function showprofile(n) {
+        const o = document.getElementById("overlay");
+        const c = document.getElementById("p-menu");
+        if (!o || !c) return;
+
+        if (n === 1) {
+          o.style.display = "flex";
+          c.style.display = "flex";
+          // Trigger a reflow to ensure the browser notices the change
+          c.offsetHeight; // This forces a reflow
+          c.style.height = "36vh";
+        } else {
+          c.style.height = "0vh";
+          setTimeout(() => {
+            o.style.display = "none";
+            c.style.display = "none";
+          }, 500); // Delay matches the transition duration
+        }
+      }
+
+      // INSTALL PROMPT HANDLING
+      let deferredPrompt;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault(); // Prevent the default mini-infobar
+        deferredPrompt = e; // Save the event for later use
+        const installButton = document.getElementById("install-button");
+        if (installButton) {
+          installButton.style.display = "flex"; // Show the install button
+        }
+      });
+
+
+      function install() {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === "accepted") {
+              console.log("User accepted the A2HS prompt.");
+            } else {
+              console.log("User dismissed the A2HS prompt.");
+            }
+
+            deferredPrompt = null;
+
+            // Delay showing guest info by 10 seconds
+            setTimeout(() => {
+              // toggleGuestInfo(1);
+            }, 10000); // 10,000 milliseconds = 10 seconds
+          });
+        }
+      }
+
+      async function SetUpFooter(n) {
+        console.log("Initialized Footer")
+        //n 1=Home 2=sale 3=product 4=customer-order 5=charts
+        if (n == 1) {
+          const paths = document.querySelectorAll('#home-btn svg path');
+          paths.forEach(path => {
+            path.style.fill = "currentColor";
+          });
+        }
+        else if (n == 4) {
+          const g = document.querySelectorAll('#customer-order-btn svg g');
+          g.forEach(g => {
+            g.style.strokeWidth = "1";
+          });
+
+        }
+
+        document.getElementById('home-btn').addEventListener('click', function () {
+          // Show the loading overlay
+          document.getElementById('loading-overlay').style.display = 'flex';
+          setTimeout(function () {
+            window.location.href = '/';
+          }, 750);  // 100ms delay so the overlay appears
+        });
+
+        document.getElementById('sale-btn').addEventListener('click', function () {
+          // Show the loading overlay
+          document.getElementById('loading-overlay').style.display = 'flex';
+          setTimeout(function () {
+            window.location.href = '/scan-sale';
+          }, 750);  // 100ms delay so the overlay appears
+        });
+
+        document.getElementById('add-product-btn').addEventListener('click', function () {
+          // Show the loading overlay
+          document.getElementById('loading-overlay').style.display = 'flex';
+          setTimeout(function () {
+            window.location.href = '/products';
+          }, 750);  // 100ms delay so the overlay appears
+        });
+        document.getElementById('customer-order-btn').addEventListener('click', function () {
+          // Show the loading overlay
+          document.getElementById('loading-overlay').style.display = 'flex';
+          setTimeout(function () {
+            window.location.href = '/customer-orders';
+          }, 750);  // 100ms delay so the overlay appears
+        });
+
+
+        document.getElementById('chart-btn').addEventListener('click', function () {
+          // Show the loading overlay
+          document.getElementById('loading-overlay').style.display = 'flex';
+          setTimeout(function () {
+            window.location.href = '/charts';
+          }, 750);  // 100ms delay so the overlay appears
+        });
+
+      }
+
+
+
+    </script>

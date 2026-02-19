@@ -1,0 +1,157 @@
+<style>
+  #login-overlay{
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.75);
+    display: none;
+  }
+  form{
+    width: 250px;
+    height: 265px;
+    background-color: #ccd5ae;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    margin: calc(50vh - 135px) auto;
+    border-radius: 25px;
+  }
+
+  .form-head {
+      text-align: center;
+      color: #333;
+      font-size: 30px;
+      font-weight: 700;
+    }
+    form div{
+        width: 90%;
+        display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 90px;
+    }
+
+    label {
+      display: none;
+      font-size: 14px;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: calc(100% - 20px);
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      transition: border-color 0.2s ease-in-out;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #d4a373;
+    }
+
+    .error-message {
+      color: red;
+      font-size: 12px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    button[type="submit"] {
+    padding: 8px 32px;
+    background-color: #d4a373;
+    color: black;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #b87b45;
+    }
+
+
+</style>
+
+
+<div id="login-overlay">
+    <form id="loginForm">
+        <h1 class="form-head">Login</h1>
+        <div>
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" placeholder="Username" autocomplete="username" required>
+            <span id="usernameError" class="error-message"></span>
+    
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" placeholder="Password" required>
+        </div>
+        <button type="submit">Sign In</button>
+    </form>
+</div>
+
+
+
+
+<script>
+
+function loginForm(n){
+            if(n===1){
+                document.getElementById("login-overlay").style.display="flex";
+            }
+        }
+
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault(); // Prevent default form submission
+
+    let isValid = true;
+
+    // Username validation (e.g., max 35 characters)
+    const usernameInput = document.getElementById('username');
+    const usernameError = document.getElementById('usernameError');
+
+    if (usernameInput.value.length > 35) {
+        usernameError.style.display = "block";
+        usernameError.textContent = "Username must not exceed 35 characters.";
+        isValid = false;
+    } else {
+        usernameError.style.display = "none";
+        usernameError.textContent = "";
+    }
+
+    if (isValid) {
+        // Fetch API for AJAX request
+        const response = await fetch('/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                username: usernameInput.value,
+                password: document.getElementById('password').value
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            // Show error alert if login fails
+            alert(result.message);
+        } else {
+            // Redirect to the homepage on successful login
+            window.location.href = '/';
+        }
+    }
+});
+
+</script>

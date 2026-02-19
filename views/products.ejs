@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/icons/logo.png" type="image/x-icon">
+    <title>Stock Manager</title>
+    <meta name="robots" content="index, follow" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/product.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+
+    <style>
+        /* Hide print container on screen */
+.print-area {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    width: 50mm;
+    height: 25mm;
+    overflow: hidden;
+  }
+
+  @page {
+    size: 50mm 25mm;
+    margin: 0;
+  }
+
+  /* only show our label */
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50mm;
+    height: 25mm;
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    font-size: 8pt;
+
+    /* flex layout: QR on left, text on right */
+    display: flex;
+    align-items: center;           /* center vertically */
+    justify-content: space-between;/* space between QR & text */
+    box-sizing: border-box;
+  }
+
+  /* QR container */
+  #labelQR {
+    padding-left: 4mm;
+  }
+
+  /* Text container */
+  #label-content {
+    flex: 1;          /* fill remaining space */
+    padding-right: 2mm;
+    text-align: center; /* align name/size to left edge */
+    line-height: 1.2; /* tighten line spacing if you like */
+    word-wrap: break-word;
+  }
+}
+
+
+.print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50mm;
+    height: 25mm;
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    font-size: 8pt;
+    /* flex layout: QR on left, text on right */
+    display: none;
+    align-items: center;           /* center vertically */
+    justify-content: space-between;/* space between QR & text */
+    box-sizing: border-box;
+  }
+
+  /* QR container */
+  #labelQR {
+    padding-left: 4mm;
+  }
+
+  /* Text container */
+  #label-content {
+    flex: 1;          /* fill remaining space */
+    padding-right: 2mm;
+    text-align: center; /* align name/size to left edge */
+    line-height: 1.2; /* tighten line spacing if you like */
+    word-wrap: break-word;
+  }
+
+
+
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="l-nav">&nbsp; Agrawal Dresses</div>
+        <div class="r-nav">
+            <% if (!user) { %>
+                <div onclick="loginForm(1)"><a>Login</a></div>
+                <% } else { %>
+                    <div class="printer" onclick="PrintWorkShop(1)">Print</div>
+                    <% } %>
+        </div>
+    </nav>
+
+    <div class="content">
+
+        <div class="toggle-container" id="toggle-container">
+            <label for="seasonToggle" style="pointer-events: none;">Season:</label>
+            <select id="seasonToggle" onchange="ReloadProducts()">
+                <option value="Summer" selected>Regular</option>
+                <option value="Winter">Winter</option>
+            </select>
+        </div>
+
+
+        <div id="Add-Products">
+            <form id="addToProductForm">
+                <h2>Add Stock</h2>
+
+                <div>
+                    <label for="existingProduct">Select Product:</label>
+                    <select id="existingProduct" required>
+                        <option value="">Select Product</option>
+                    </select>
+
+                    <label for="existingSize">Select Size:</label>
+                    <select id="existingSize" style="width: 96px;" required>
+                        <option value="">Size</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="addQuantity">Quantity to Add:</label>
+                    <input type="number" id="addQuantity" min="1" placeholder="Enter Quantity" required />
+
+                    <button type="submit">Add</button>
+
+                </div>
+
+            </form>
+        </div>
+
+        <div id="Remove-Products">
+            <form id="removeStockForm">
+                <h2>Remove Stock</h2>
+
+                <div>
+                    <label for="removeProductSelect">Select Product:</label>
+                    <select id="removeProductSelect" required>
+                        <option value=""> Select Product</option>
+                    </select>
+
+                    <label for="removeSizeSelect">Select Size:</label>
+                    <select id="removeSizeSelect" style="width: 96px;" required>
+                        <option value="">Size</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="removeQuantity">Quantity to Remove:</label>
+                    <input type="number" id="removeQuantity" min="1" required />
+
+                    <button type="submit">Remove</button>
+                </div>
+            </form>
+        </div>
+
+
+        <div id="Products">
+            <form id="productForm">
+                <h2>Create Product</h2>
+
+                <div>
+                    <label for="productName">Product Name:</label>
+                    <input type="text" id="productName" name="name" placeholder="Enter Name" required />
+                    <button type="submit">Create</button>
+                </div>
+
+
+            </form>
+
+        </div>
+
+        <div id="Print-WorkShop">
+            <form id="Print-Form">
+                <h2>Print Label <span class="google-icon-font" style="color:black;font-size: 22px;"
+                        onclick="PrintWorkShop(0)">close</span></h2>
+                <div>
+                    <label for="PrintProduct">Select Product:</label>
+                    <select id="PrintProduct" required>
+                        <option value="">Select Product</option>
+                    </select>
+
+                    <label for="PrintSize">Select Size:</label>
+                    <select id="PrintSize" style="width: 96px;" required>
+                        <option value="">Size</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="PrintQuantity">Quantity to Print:</label>
+                    <input type="number" id="PrintQuantity" min="1" placeholder="Enter Quantity" required />
+
+                    <button type="submit">Print</button>
+
+                </div>
+            </form>
+
+        </div>
+
+
+        <div id="print-area" class="print-area">
+            <div id="labelQR">
+            </div>
+            <div id="label-content">Hello World</div>
+        </div>
+
+       
+
+    </div>
+
+
+
+    <%- include('components/footer-structure') %>
+        <%- include('components/loader') %>
+
+
+            <script src="/js/product-handler.js"></script>
+            <script>
+
+                //SetUp---------------------------------------------------------------------------------------------------------------------
+                let status = "<%=user.status%>";
+
+                if (status !== "Admin") {
+                    document.getElementById("Products").style.display = "none";
+                    document.getElementById("Remove-Products").style.display = "none";
+                }
+
+                // Initialize all modules after DOM is loaded
+                document.addEventListener("DOMContentLoaded", function () {
+                    // InitializeFooter()
+                    SetUpFooter(3);
+                    loadProducts(document.getElementById('existingProduct'))
+                    loadProducts(document.getElementById('removeProductSelect'))
+                    loadProducts(document.getElementById('PrintProduct'))
+
+                });
+
+                //Print Label-------------------------------------------------------------------------------------------------------------
+                function PrintWorkShop(n) {
+                    const workshop = document.getElementById("Print-WorkShop");
+                    if (n === 1) {
+                        workshop.style.display = "flex"
+                    }
+                    else {
+                        workshop.style.display = "none"
+                    }
+
+                }
+
+
+
+            </script>
+
+</body>
+
+</html>

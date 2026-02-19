@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrawal Dresses</title>
+    <link rel="shortcut icon" href="/logo/logo-512.jpg" type="image/x-icon">
+    <style>
+        /* Mobile-first CSS: Base styles for mobile, with minimal adjustments for larger screens if needed. 
+           Since PC appearance isn't a concern, focus on mobile optimization: readable fonts, touch-friendly elements, vertical stacking. */
+        
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fefae0;
+        }
+
+        /* Container for centering content on mobile */
+        .container {
+            max-width: 100%;
+            padding: 15px;
+            margin: 0 auto;
+        }
+
+        /* Header styles */
+        header {
+            background-color: #4CAF50; /* Green theme for plants */
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            margin: 10px 0 0;
+        }
+
+        /* Section headings */
+        section {
+            padding: 8px 0;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        /* Services grid: Stacks vertically on mobile */
+        .services {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .service-item {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .service-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        /* Categories: List style for mobile */
+        .categories {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .category-item {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Newsletter form: Full width on mobile, large inputs for touch */
+        .newsletter form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 100%;
+        }
+
+        .newsletter input[type="email"] {
+            padding: 15px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .newsletter button {
+            padding: 15px;
+            font-size: 1rem;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            touch-action: manipulation; /* Improves touch response */
+        }
+
+        .newsletter button:hover {
+            background-color: #45a049;
+        }
+
+        /* Blog and Products: Placeholder sections */
+        .blog, .products {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Footer styles */
+        footer {
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            padding: 20px 15px;
+            font-size: 0.9rem;
+        }
+
+        /* Minimal media query for larger screens, but since PC isn't prioritized, keep it simple */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 1200px;
+            }
+
+            .services {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-around;
+            }
+
+            .service-item {
+                width: 45%;
+            }
+
+            .categories {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .category-item {
+                width: 30%;
+            }
+
+            .newsletter form {
+                flex-direction: row;
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .newsletter input[type="email"] {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header >
+        <div class="container">
+            <h1>Agrawal Dresses</h1>
+            <p>Fashion Hub</p>
+        </div>
+        <% if (!user) { %>
+          <div onclick="loginForm(1)"><a>Login</a></div>
+          <% } else { %>
+
+            <% } %>
+    </header>
+
+    <section id="hero">
+        <div class="container">
+            <h2>Beautiful Clothing For Your Ocassions</h2>
+            <p>Trusted shop of readmade clothing since 2012.<br> We Focus on Quality because Quality Matters!</p>
+        </div>
+    </section>
+
+    <section id="services">
+        <div class="container">
+          <h2>About Our Services</h2>
+          <h3>We’re passionate about style and committed to providing high-quality clothing for every occasion</h3>
+          <div class="services">
+      
+            <div class="service-item">
+              <h4>
+                <!-- Fabric / Shirt Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" style="margin-right:6px; vertical-align:middle;" viewBox="0 0 24 24">
+                  <path d="M20 4h-4l-2-2h-4l-2 2H4v4l4 2v10h8V10l4-2z"/>
+                </svg>
+                Premium Quality Apparel
+              </h4>
+              <p>We handpick fabrics and ensure every garment meets our strict quality standards.</p>
+            </div>
+      
+            <div class="service-item">
+              <h4>
+                <!-- Tape / Measuring Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" style="margin-right:6px; vertical-align:middle;" viewBox="0 0 24 24">
+                  <path d="M4 6v12h16V6H4zm14 10H6V8h12v8z"/>
+                </svg>
+                Tailored Fit Assistance
+              </h4>
+              <p>Our team helps you choose the right size and style to ensure a perfect fit.</p>
+            </div>
+      
+            <div class="service-item">
+              <h4>
+                <!-- Clothes Rack Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" style="margin-right:6px; vertical-align:middle;" viewBox="0 0 24 24">
+                  <path d="M20 17h-2v-6h-2v6h-2v-8h-2v8h-2v-4H8v4H6v-6H4v6H2v2h20v-2h-2z"/>
+                </svg>
+                Wide Collection
+              </h4>
+              <p>From casual wear to festive outfits, we stock styles to suit every taste.</p>
+            </div>
+      
+            <div class="service-item">
+              <h4>
+                <!-- Customer Support Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" style="margin-right:6px; vertical-align:middle;" viewBox="0 0 24 24">
+                  <path d="M12 1a9 9 0 0 0-9 9v3a9 9 0 0 0 18 0v-3a9 9 0 0 0-9-9zm0 16a7 7 0 0 1-7-7v-2h2v2a5 5 0 0 0 10 0v-2h2v2a7 7 0 0 1-7 7z"/>
+                </svg>
+                Customer-First Service
+              </h4>
+              <p>We value relationships over transactions — personalized support at every step.</p>
+            </div>
+      
+          </div>
+        </div>
+      </section>
+      
+
+
+
+    <section id="categories">
+        <div class="container">
+          <h2>Check Out Our Categories</h2>
+          <h3>Clothing by Style</h3>
+          <div class="categories">
+            
+            <div class="category-item">
+              <span>
+                <!-- Shirt Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" style="margin-right:8px;" viewBox="0 0 24 24">
+                  <path d="M20 4h-4l-2-2h-4l-2 2H4v4l4 2v10h8V10l4-2z"/>
+                </svg>
+                Men’s Wear
+              </span>
+              <span>42 Items</span>
+            </div>
+      
+            <div class="category-item">
+              <span>
+                <!-- Dress Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" style="margin-right:8px;" viewBox="0 0 24 24">
+                  <path d="M12 2c1.1 0 2 .9 2 2v2l2 2v3h-2l2 11H8l2-11H8V8l2-2V4c0-1.1.9-2 2-2z"/>
+                </svg>
+                Women’s Wear
+              </span>
+              <span>38 Items</span>
+            </div>
+      
+            <div class="category-item">
+              <span>
+                <!-- Kids Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" style="margin-right:8px;" viewBox="0 0 24 24">
+                  <path d="M12 4c1.7 0 3 1.3 3 3S13.7 10 12 10 9 8.7 9 7s1.3-3 3-3zm-5.9 14l1.5-6H9l1 6h4l1-6h1.4l1.5 6H6.1z"/>
+                </svg>
+                Kids’ Collection
+              </span>
+              <span>25 Items</span>
+            </div>
+      
+            <div class="category-item">
+              <span>
+                <!-- Ethnic Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" style="margin-right:8px;" viewBox="0 0 24 24">
+                  <path d="M16 4h-8v2H4v4h2v10h12V10h2V6h-4z"/>
+                </svg>
+                Festive & Ethnic
+              </span>
+              <span>31 Items</span>
+            </div>
+      
+            <div class="category-item">
+              <span>
+                <!-- Casual Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" style="margin-right:8px;" viewBox="0 0 24 24">
+                  <path d="M12 2l4 2h4v4l-2 4v8H6v-8L4 8V4h4z"/>
+                </svg>
+                Casual Wear
+              </span>
+              <span>47 Items</span>
+            </div>
+      
+          </div>
+        </div>
+      </section>
+      
+      
+
+   
+
+    <!-- <section id="products">
+        <div class="container">
+            <h2>our Products</h2>
+            Placeholder for products; add images or links as needed 
+            <div class="products">
+                <p>Featured products coming soon...</p>
+                
+            </div>
+        </div>
+    </section>
+
+    <section id="blog">
+        <div class="container">
+            <h2>Latest From Our Blog</h2>
+            Placeholder for blog posts
+            <div class="blog">
+                <p>Stay tuned for our latest articles on plants and nature!</p>
+            </div>
+        </div>
+    </section> -->
+
+    <section id="newsletter" class="newsletter">
+        <div class="container">
+            <h2>Our Newsletter</h2>
+            <h3>Enter your email address to be updated with fresh news</h3>
+            <p>Receive emails updates and hot offers</p>
+            <form id="newsletter-form" >
+                <input type="email" placeholder="Your email address" required>
+                <button type="submit">Subscribe</button>
+            </form>
+            
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+          <p>
+            &copy; 2025 Agrawal Dresses. All rights reserved. 
+            | <br>  <a href="/terms-conditions" style="color:inherit; text-decoration:underline;">Terms &amp; Conditions</a> 
+            | <br>  <a href="/" style="color:inherit; text-decoration:underline;"> Admin Stock Manager </a>
+          </p>
+        </div>
+      </footer>
+
+      <%- include('../components/login-form') %>
+
+    <script>
+         document.getElementById('newsletter-form').addEventListener('submit', function(event) {
+    event.preventDefault(); // stop the form from refreshing
+    alert('Email subscribed successfully!');
+    this.reset(); // clear the input field
+  });
+    </script>
+    
+
+</body>
+</html>

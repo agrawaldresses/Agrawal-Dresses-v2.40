@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/icons/logo.jpg" type="image/x-icon">
+    <title>Stock Manager</title>
+    <meta name="robots" content="index, follow" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/css/index.css">
+    <style>
+        #content{
+          margin-top: 66px;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+        }
+
+        #invoice-list{
+            width: 96%;
+    background-color: #faedcd;
+    padding: 8px 8px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 8px;
+        }
+
+        #inv-list-head{
+            width: 98%;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #inv-list-head button{
+            width: 64px;
+    height: 32px;
+    border: none;
+    background-color: #ccd5ae;
+    border-radius: 8px;
+    padding: 4px;
+    cursor: pointer;
+        }
+
+        #bill-80mm {
+            width: calc(80mm - 3mm);
+    font-family: monospace;
+    font-size: 12px;
+    padding: 6mm 1.5mm;
+    background: white;
+}
+table {
+  width: 100%;
+}
+.center {
+  text-align: center;
+}
+
+#bill-back{
+    position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  font-family: monospace;
+  flex-direction: column;
+}
+
+#bill-actions{
+    margin: 12px 0px;
+    width: 80mm;
+}
+#bill-actions button{
+    width: 46%;
+    min-width: 72px;
+    height: 32px;
+    border: none;
+    background-color: #ccd5ae;
+    border-radius: 8px;
+    padding: 4px;
+    cursor: pointer;
+    text-align: left;
+}
+.hidden{
+    display: none !important;
+}
+
+#bill-details div{
+    display: flex;
+    justify-content: space-between;
+}
+
+/* ===== Add Item Modal ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  font-family: monospace;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: #ffffff;
+  width: 280px; /* safe for mobile */
+  padding: 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.modal-content h3 {
+  text-align: center;
+  margin: 0 0 8px 0;
+  font-size: 14px;
+}
+
+#qr-reader {
+  width: 100%;
+  min-height: 160px;
+  border: 1px dashed #aaa;
+  border-radius: 6px;
+}
+
+#item-preview {
+  margin-top: 6px;
+  font-size: 12px;
+  text-align: center;
+  color: #333;
+}
+
+.modal-content input {
+  width: calc(100% - 12px);
+  margin-top: 8px;
+  padding: 6px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+#item-mode-select button,.modal-actions button {
+  width: 48%;
+    padding: 8px 6px;
+    font-size: 13px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #ccd5ae;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap:4px;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.item-remove-button{
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+
+.payment-row {
+    display: flex;
+    align-items: center;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+
+.payment-row input {
+  width: 42px;
+  font-size: 12px;
+}
+
+.payment-row select{
+    width: 56px;
+  font-size: 12px;
+}
+
+.payment-row button {
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+input[readonly] {
+  background: transparent;
+  border: none;
+}
+#bill-qr{
+    display: flex;
+    justify-content: flex-end;
+}
+
+#inv-list-body{
+  width: 98%;
+  margin-top: 12px;
+}
+
+.invoice-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.invoice-header button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.invoice-details {
+  display: none;
+}
+
+.invoice-toggle{
+  display: flex;
+  justify-content: flex-end;
+  gap: -4px;
+}
+
+.invoice-toggle button{
+  margin-top: 2px;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 8px;
+    background: #ccd5ae;
+    width: 80px;
+    height: 32px;
+}
+
+.inv-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  padding: 2px 0;
+}
+
+#inv-detail-toggler{
+  transform: rotate(0deg);
+}
+
+.toggled{
+  transform: rotate(90deg);
+}
+
+
+
+/* Optimized Senior Version */
+@media print {
+  /* 1. Hide everything except the bill */
+  body > *:not(#bill-back) {
+    display: none !important;
+  }
+
+  /* 2. Page Setup - Crucial for Thermal Rolls */
+  @page {
+    size: 80mm auto; /* auto height for thermal rolls */
+    margin: 0;
+  }
+
+  /* 3. Reset Body */
+  body {
+    margin: 0;
+    padding: 0;
+    width: 80mm;
+    font-family: monospace;
+    font-size: 12px;
+    background: white;
+  }
+
+  /* 4. The Bill Container */
+  #bill-80mm {
+    visibility: visible !important;
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76mm; /* Keeps content away from physical edges */
+    padding: 2mm;
+  }
+
+  /* 5. FIX: Table Layout (This solves the header stacking in your screenshot) */
+  table {
+    width: 100% !important;
+    border-collapse: collapse;
+    table-layout: fixed !important;
+    display: table !important;
+  }
+
+  th, td {
+    display: table-cell !important;
+    text-align: right;
+    padding: 1mm 0;
+  }
+
+  th:first-child, td:first-child {
+    text-align: left; /* Item name stays left */
+    width: 45%;
+  }
+
+  /* 6. Formatting Elements */
+  #bill-details div {
+    display: flex !important;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  hr {
+    width: 100% !important;
+    border: none;
+    border-top: 1px dashed #000;
+    margin: 4px 0;
+  }
+
+  /* 7. UI Cleanup */
+  .item-remove-button, #bill-actions, button {
+    display: none !important;
+  }
+
+  /* Ensure background graphics (like QR) show up */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+        @media screen and (max-width: 380px) {
+            #invoice-list{
+                width: 90%;
+            }
+            #inv-list-head{
+                width: 96%;
+            }
+    
+}
+
+
+    </style>
+    
+</head>
+<body>
+    <nav class="nav">
+        <div class="l-nav">&nbsp; Agrawal Dresses</div>
+        <div class="r-nav">
+        </div>
+      </nav>
+
+      <div id="content">
+        <div id="invoice-list">
+            <div id="inv-list-head">
+                <p style="font-size:24px; font-weight: bold; ">Today's Bill</p>
+                <div>
+                  <button style="width: 72px;margin-right: 4px;"  onclick="processReturn()">🔁 Return</button>
+                <button onclick="createBill()">➕ Bill</button>
+
+                </div>
+                
+            </div>
+            <div id="inv-list-body">
+
+            </div>
+            <div id="inv-list-footer" style="width: 98%;" >
+
+            </div>
+        </div>
+      </div>
+
+      <div id="bill-back" class="hidden">
+        <div id="bill-80mm">
+        </div>
+
+        <div id="bill-actions">
+
+        </div>
+      </div>
+      
+
+      <div id="item-modal" class="modal hidden">
+        <div class="modal-content">
+      
+          <h3>Add Item</h3>
+      
+          <!-- Mode selection -->
+          <div id="item-mode-select" style="display:flex;gap:10px;justify-content:center;">
+
+            <button onclick="openScanMode()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
+              <path d="M4 4h5V2H2v7h2V4zM4 15H2v7h7v-2H4v-5zM15 2v2h5v5h2V2h-7zM20 20h-5v2h7v-7h-2v5z" />
+              <path d="M6 11h5V6H6zm2-3h1v1H8zM18 6h-5v5h5zm-2 3h-1V8h1zM18 13h-5v5h5zm-2 3h-1v-1h1zM6 18h5v-5H6zm2-3h1v1H8z" />
+            </svg> Scan</button>
+            <button onclick="openManualMode()">✍️ Manual</button>
+          </div>
+      
+          <!-- SCAN MODE -->
+          <div id="scan-mode" style="display:none;margin-top:10px;">
+            <div id="qr-reader" style="width:100%;"></div>
+            <div id="item-preview" style="margin-top:6px;font-size:12px;"></div>
+          </div>
+      
+          <!-- MANUAL MODE -->
+          <div id="manual-mode" style="display:none;margin-top:10px;">
+            <select id="manual-item" style="width:100%;padding: 6px 4px; margin-top:6px;">
+              <option value="">Select Item</option>
+            
+              <option value="Ladies Suit">Ladies Suit</option>
+              <option value="Lehnga">Lehnga</option>
+              <option value="Kurti">Kurti</option>
+              <option value="Top">Top</option>
+              <option value="Leggings / Jeggings">Leggings / Jeggings</option>
+              <option value="Capri / Lower / Payjama">Capri / Lower / Payjama</option>
+              <option value="Nighty">Nighty</option>
+              <option value="Jeans / Pants">Jeans / Pants</option>
+              <option value="Baby Sets">Baby Sets</option>
+              <option value="T-Shirt">T-Shirt</option>
+              <option value="Shirt">Shirt</option>
+              <option value="Pant">Pant</option>
+              <option value="Suits / Sherwani">Suits / Sherwani</option>
+              <option value="Kurta">Kurta</option>
+              <option value="Tie / Belt / Socks">Tie / Belt / Socks</option>
+              <option value="Under Garments">Under Garments</option>
+              <option value="Jacket">Jacket</option>
+              <option value="Cardigan">Cardigan</option>
+              <option value="Sweater">Sweater</option>
+              <option value="Track Suit">Track Suit</option>
+              <option value="Cap / Muffler / Gloves">Cap / Muffler / Gloves</option>
+              <option value="Blazers / Over Coats">Blazers / Over Coats</option>
+              <option value="Other Cloth Pieces">Other Cloth Pieces</option>
+              <option value="Bedsheet">Bedsheet</option>
+              <option value="Parda">Parda</option>
+              <option value="Towel / Hanky">Towel / Hanky</option>
+              <option value="Difference of Bill">Difference of Bill</option>
+            </select>
+
+            <select id="manual-size" style="width:100%;padding: 6px 4px;margin-top:6px;">
+              <!-- <option value="">Select Size</option> -->
+              <option value="-">-</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+            
+              <option value="20">20</option>
+              <option value="22">22</option>
+              <option value="24">24</option>
+              <option value="26">26</option>
+              <option value="28">28</option>
+              <option value="30">30</option>
+              <option value="32">32</option>
+              <option value="34">34</option>
+            
+              <option value="36">36</option>
+              <option value="38">38 (M)</option>
+              <option value="40">40 (L)</option>
+              <option value="42">42 (XL)</option>
+              <option value="44">44 (XXL)</option>
+              <option value="46">46 (XXL)</option>
+            
+              <option value="Free">Free</option>
+            </select>
+            
+            
+      
+            
+          </div>
+      
+          <!-- PRICE (common for both) -->
+          <input
+            id="priceInput"
+            type="number"
+            placeholder="Enter price"
+            min="0"
+            style="margin-top:8px;"
+          />
+      
+          <!-- ACTIONS -->
+          <div class="modal-actions">
+            <button onclick="submitItem()">➕Add</button>
+            <button onclick="closeItemModal()">❌Cancel</button>
+          </div>
+      
+        </div>
+      </div>
+      
+
+      <div id="customer-modal" class="modal hidden">
+        <div class="modal-content">
+          <h3>Customer Details</h3>
+      
+          <input
+            id="cust-name"
+            type="text"
+            placeholder="Customer Name"
+          />
+      
+          <input
+            id="cust-mobile"
+            type="tel"
+            inputmode="numeric"
+            placeholder="Mobile Number"
+            maxlength="10"
+          />
+      
+          <div class="modal-actions">
+            <button onclick="saveCustomerDetail()">✔️ Save</button>
+            <button onclick="closeCustomerModal()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="return-modal" class="modal hidden">
+        <div class="modal-content" style="max-width:360px;">
+      
+          <h3>Process Return</h3>
+      
+          <!-- STEP 1: Bill lookup -->
+          <div id="return-step-bill">
+            <p><b>Enter / Scan Bill Number</b></p>
+      
+            <div style="width: 100%; display: flex; justify-content: space-between;align-items: flex-end;">
+              <input
+              id="return-bill-input"
+              type="text"
+              placeholder="Bill Number"
+              inputmode="numeric" style="width: calc(100% - 84px);"
+            />
+            <button style="background: #ccd5ae;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 12px;
+            height: max-content;
+            display: flex;" onclick="openReturnScanner()"><svg class="w-[16px] h-[16px] text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4Zm10 10h6v6h-6v-6Zm0-10h6v6h-6V4Zm-4 10h.01v.01H10V14Zm0 4h.01v.01H10V18Zm-3 2h.01v.01H7V20Zm0-4h.01v.01H7V16Zm-3 2h.01v.01H4V18Zm0-4h.01v.01H4V14Z"/>
+              <path stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M7 7h.01v.01H7V7Zm10 10h.01v.01H17V17Z"/>
+            </svg>
+             Scan</button>
+
+            </div>
+            
+      
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              
+              <button onclick="fetchReturnBill()">Next</button>
+            </div>
+      
+            <div id="return-scan-area" style="margin-top:6px; display:none;">
+              <div id="return-qr-reader"></div>
+            </div>
+          </div>
+      
+          <!-- STEP 2: Return type -->
+          <div id="return-step-type" style="display:none;">
+            <p><b>Return Type</b></p>
+      
+            <select id="return-type">
+              <option value="">Select</option>
+              <option value="full">Full Return</option>
+              <option value="partial">Partial Return</option>
+            </select>
+      
+            <button style="margin-top:6px;" onclick="confirmReturnType()">Next</button>
+          </div>
+      
+          <!-- STEP 3: Item scan placeholder -->
+          <div id="return-step-items" style="display:none;">
+            <p><b>Scan Return Items</b></p>
+      
+            <div id="return-items-preview" style="font-size:12px;"></div>
+      
+            <div id="return-item-scan">
+              <div id="return-item-qr-reader"></div>
+            </div>
+      
+            <!-- Processing later -->
+            <button style="margin-top:8px;" disabled>
+              Process Return (later)
+            </button>
+          </div>
+      
+          <div class="modal-actions">
+            <button onclick="closeReturnModal()">Cancel</button>
+          </div>
+      
+        </div>
+      </div>
+      
+      
+      
+      
+
+
+      <%- include('components/footer-structure') %>
+      <%- include('components/loader') %>
+
+      <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+      <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+  SetUpFooter(3);
+
+  const res = await fetch("/invoice/current-bill");
+  const bill = await res.json();
+
+  if (bill) {
+    loadBill(bill);
+  }
+
+  fetchInvoices("today")
+
+
+});
+
+let currentBillId = null;
+let currentBill;
+
+
+
+
+async function createBill() {
+  const res = await fetch("/invoice/create-bill", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json",
+      },
+  });
+
+  const bill = await res.json();
+  loadBill(bill);
+}
+
+//Rendering Bill UI-----------------------------------------------------------------------------------------------------------------------
+
+let viewState="Preparing";
+
+function loadBill(bill) {
+
+  const billModal=document.getElementById("bill-back");
+  document.getElementById("bill-back").classList.remove("hidden");
+  const container = document.getElementById("bill-80mm");
+  if (!container) return;
+
+  // Clear previous bill
+  container.innerHTML = "";
+
+  const date = new Date(Date.now());
+  const dateStr = date.toLocaleDateString("en-GB");
+const timeStr = date.toLocaleTimeString("en-IN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+});
+
+  container.innerHTML = `
+    <div class="center">
+      <h3>${bill.shopName}</h3>
+      <div>${bill.address}</div>
+      <div>${bill.mobile}</div>
+      <div>GSTIN: 09AGHPA8443L1Z4</div>
+    </div>
+
+
+    <div id="bill-details" style="margin-bottom: 8px;" >
+        
+      <div>
+        <small>Bill No: ${bill.billNumber}</small>
+        <small>Date: ${date.toLocaleDateString("en-GB")}</small>
+        </div>
+      <div>
+      <small>Customer No:${bill.customerNo}</small>
+      <small>Time :${timeStr}</small>
+      </div>
+    </div>
+
+    <hr />
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th style="width:46%;text-align:left;">Item</th>
+          <th style="width:10%">Size</th>
+          <th style="width:14%;text-align:right;">Qty</th>
+          <th style="width:15%;text-align:right;">Rate</th>
+          <th style="width:15%;text-align:right;">Amt</th>
+        </tr>
+      </thead>
+      <tbody id="bill-items"></tbody>
+    </table>
+
+    <hr />
+
+    <div class="total" style="display:flex;justify-content:space-between;" >
+      <span><h2>TOTAL:</h2></span> <span><h2>₹ <span id="bill-total">${bill.billTotal || 0}</span></h2></span>
+    </div>
+
+    <hr />
+
+    <div id="payment-section"></div>
+    <div id="notes-section" style="display:flex" >
+        <small id="bill-message" style="width:68%" >
+            ANY EXCHANGE WITHIN 30 DAYS AFTER 1PM.NO CASH REFUND ON EXCHANGE.<br>(UNDER COMPOSITION SCHEME)
+        </small>
+        <small id="bill-qr" style="width:32%" >
+            </small>
+     </div>       
+  `;
+
+  document.getElementById("bill-actions").innerHTML=`
+  <div id="bill-actions-div" class="actions" style="display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;" >
+      <button id="btn-add-item" onclick="addItem('${bill._id}')">➕ Item</button>
+      <button   style="text-align:center" id="btn-done" onclick="completeBill('${bill._id}')">✅ Done</button>
+       <button id="btn-add-customer" onclick="addCustomerDetail('${bill._id}')">➕ Customer Detail</button>
+      <button  style="text-align:center" id="btn-cancel" onclick="cancelBill('${bill._id}')">❌ Cancel</button>
+    </div>`;
+
+  currentBillId = bill._id;
+  currentBill=bill;
+
+  renderItems(bill.purchaseItems || [],bill._id);
+  renderPayments(bill.paymentMode || []);
+  renderBillQR(bill.billNumber)
+  checkActionButtons();
+}
+
+function renderItems(items,billId) {
+  const tbody = document.getElementById("bill-items");
+  tbody.innerHTML = "";
+
+  if (items.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center">No items</td>
+      </tr>
+    `;
+    return;
+  }
+
+  items.forEach((item, index) => {
+    const amount = item.itemQuantity * item.itemPrice;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="width:46%;text-align:left;">
+        <small>${item.itemName} 
+        <button class="item-remove-button" onclick="removeItem('${billId}','${item.itemName}','${item.itemSize}','${item.itemQuantity}','${item.itemPrice}')">🗑️</button>
+        </small>
+      </td>
+      <td style="width:10%;text-align:right;">
+        <small>${item.itemSize}</small>
+      </td>
+      <td style="width:14%;text-align:right;">
+        <p>${item.itemQuantity}</p>
+      </td>
+      <td style="width:15%;text-align:right;">
+        <p>${item.itemPrice}</p>
+      </td>
+      <td style="width:15%;text-align:right;">₹${amount}</td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+}
+
+//Add Item QR Scanning--------------------------------------------------------------------------------------------------------------------------
+let addItemMode = null; // "scan" | "manual"
+let html5QrCode;
+let isScanning = false;
+let scannedItem = null;
+
+
+function addItem(billId) {
+  currentBillId = billId;
+  scannedItem = null;
+  addItemMode = null;
+
+  document.getElementById("priceInput").value = "";
+  document.getElementById("item-preview").innerText = "";
+
+  document.getElementById("item-mode-select").style.display = "flex";
+  document.getElementById("scan-mode").style.display = "none";
+  document.getElementById("manual-mode").style.display = "none";
+
+  document.getElementById("item-modal").classList.remove("hidden");
+}
+
+function openScanMode() {
+  addItemMode = "scan";
+
+  document.getElementById("item-mode-select").style.display = "none";
+  document.getElementById("scan-mode").style.display = "block";
+  document.getElementById("manual-mode").style.display = "none";
+
+  startItemScan(); // existing function
+}
+
+function openManualMode() {
+  addItemMode = "manual";
+
+  document.getElementById("item-mode-select").style.display = "none";
+  document.getElementById("manual-mode").style.display = "block";
+  document.getElementById("scan-mode").style.display = "none";
+
+  stopItemScan(); // stop camera if running
+}
+
+
+function startItemScan() {
+  if (isScanning) return;
+
+  html5QrCode = html5QrCode || new Html5Qrcode("qr-reader");
+
+  html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 20, qrbox: { width: 200, height: 250 } },
+    (decodedText) => {
+      try {
+        scannedItem = parseQRData(decodedText);
+
+        document.getElementById("item-preview").innerText =
+          `Item: ${scannedItem.itemName} | Size: ${scannedItem.itemSize}`;
+
+        stopItemScan();
+      } catch (err) {
+        alert("Invalid QR format");
+      }
+    }
+  ).catch(err => {
+    console.error("QR scan error:", err);
+  });
+
+  isScanning = true;
+}
+
+function stopItemScan() {
+  if (html5QrCode && isScanning) {
+    html5QrCode.stop().then(() => {
+      isScanning = false;
+    });
+  }
+}
+
+function parseQRData(qrString) {
+  qrString = qrString.trim();
+
+  // NEW FORMAT → hyphen separated
+  if (qrString.includes("-")) {
+    const parts = qrString.split("-").map(p => p.trim());
+
+    return {
+      itemName: parts[0],                 // full product name
+      itemSize: parts[parts.length - 1],  // last part = size
+      itemQuantity: 1,
+    };
+  }
+
+  // OLD FORMAT → space separated (your original logic)
+  const parts = qrString.split(" ");
+  const size = parts.pop();
+
+  return {
+    itemName: parts.join(" "),
+    itemSize: size,
+    itemQuantity: 1,
+  };
+}
+
+async function submitItem() {
+  const price = Number(document.getElementById("priceInput").value);
+  if (!price) {
+    alert("Enter price");
+    return;
+  }
+
+  let item;
+
+  if (addItemMode === "scan") {
+    if (!scannedItem) {
+      alert("Scan item first");
+      return;
+    }
+    item = { ...scannedItem, itemPrice: price };
+  }
+
+  if (addItemMode === "manual") {
+    const name = document.getElementById("manual-item").value;
+    const size = document.getElementById("manual-size").value;
+
+    if (!name || !size) {
+      alert("Select item and size");
+      return;
+    }
+
+    item = {
+      itemName: name,
+      itemSize: size,
+      itemQuantity: 1,
+      itemPrice: price,
+    };
+  }
+
+  if (!item) {
+    alert("Select Scan or Manual");
+    return;
+  }
+
+  const res = await fetch(`/invoice/${currentBillId}/add-item`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  });
+
+  const bill = await res.json();
+
+  closeItemModal();
+  loadBill(bill);
+}
+
+
+
+function closeItemModal() {
+  stopItemScan();
+  document.getElementById("item-modal").classList.add("hidden");
+}
+
+//Remove Item---------------------------------------------------------------------------------------------------------------------------------
+
+async function removeItem(billId,itemName,itemSize,itemQuantity,itemPrice) {
+  const confirmDelete = confirm(
+    `Remove ${itemName} (${itemSize}) from bill?`
+  );
+
+  if (!confirmDelete) return;
+
+  try {
+    const res = await fetch(`/invoice/${billId}/remove-item`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        itemName,
+        itemSize,
+        itemQuantity,
+        itemPrice,
+      }),
+    });
+
+    const updatedBill = await res.json();
+    loadBill(updatedBill);
+  } catch (err) {
+    alert("Failed to remove item");
+    console.error(err);
+  }
+}
+
+
+//Add Customer Data------------------------------------------------------------------------------------------------------------------------
+function addCustomerDetail(billId) {
+
+  document.getElementById("cust-name").value = "";
+  document.getElementById("cust-mobile").value = "";
+
+  document.getElementById("customer-modal").classList.remove("hidden");
+}
+
+function closeCustomerModal() {
+  document.getElementById("customer-modal").classList.add("hidden");
+}
+
+
+
+async function saveCustomerDetail() {
+  const name = document.getElementById("cust-name").value.trim();
+  const mobile = document.getElementById("cust-mobile").value.trim();
+
+  if (!mobile || mobile.length < 10) {
+    alert("Enter valid mobile number");
+    return;
+  }
+
+  try {
+    const res = await fetch(
+      `/invoice/${currentBill._id}/customer`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: name,
+          customerNo: mobile,
+        }),
+      }
+    );
+
+    const bill = await res.json();
+
+    if (!res.ok) {
+      alert(bill.message || "Failed to save customer");
+      return;
+    }
+
+    closeCustomerModal();
+    loadBill(bill);
+
+  } catch (err) {
+    console.error(err);
+    alert("Error saving customer detail");
+  }
+}
+
+
+
+
+
+//Payment Mode Selection------------------------------------------------------------------------------------------------------------------
+
+
+function renderPayments(payments) {
+  const div = document.getElementById("payment-section");
+  div.innerHTML = "";
+
+  div.innerHTML = `<b>Payment Mode:</b>`;
+
+  // Collect already-used modes
+  const usedModes = (payments || []).map(p => p.mode);
+
+  // Helper to build dropdown options dynamically
+  const buildModeOptions = () => {
+    const allModes = ["Cash", "UPI", "Card"];
+    return allModes
+      .filter(mode => !usedModes.includes(mode))
+      .map(mode => `<option value="${mode}">${mode}</option>`)
+      .join("");
+  };
+
+  // If no payment yet
+  if (!payments || payments.length === 0) {
+    div.innerHTML += `
+      <div class="payment-row">
+        Choose Mode:
+        <select id="payment-mode-select">
+          <option value="">Select</option>
+          ${buildModeOptions()}
+        </select>
+        <button onclick="addPaymentMode()">➕</button>
+      </div>
+    `;
+    return;
+  }
+
+  // Existing payments
+  payments.forEach((p, index) => {
+    div.innerHTML += `
+      <div class="payment-row">
+        <span style="width:40px">${p.mode}</span>
+
+        : ₹ <input
+            type="number"
+            id="pay-amount-${index}"
+            value="${p.amount}"
+            min="0"
+            readonly
+          />
+
+        <button
+          id="save-pay-${index}"
+          onclick="savePaymentAmount(${index})"
+          style="display:none"
+        >✔️</button>
+
+        <button
+          class="payment-edit-btn"
+          id="edit-pay-${index}"
+          onclick="editPaymentAmount(${index})"
+        >✏️</button>
+      </div>
+    `;
+  });
+
+  // Add another payment mode ONLY if some modes are still available
+  const remainingOptions = buildModeOptions();
+  if (remainingOptions) {
+    div.innerHTML += `
+      <div class="payment-row payment-add-row">
+        Add Mode:
+        <select id="payment-mode-select">
+          <option value="">Select</option>
+          ${remainingOptions}
+        </select>
+        <button onclick="addPaymentMode()">➕</button>
+      </div>
+    `;
+  }
+}
+
+async function addPaymentMode() {
+  const select = document.getElementById("payment-mode-select");
+  const mode = select.value;
+
+  if (!mode) {
+    alert("Select payment mode");
+    return;
+  }
+
+  const res = await fetch(`/invoice/${currentBillId}/add-payment`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  });
+
+  const updatedBill = await res.json();
+  loadBill(updatedBill);
+}
+
+
+function editPaymentAmount(index) {
+  const input = document.getElementById(`pay-amount-${index}`);
+  const saveBtn = document.getElementById(`save-pay-${index}`);
+  const editBtn = document.getElementById(`edit-pay-${index}`);
+
+  input.removeAttribute("readonly");
+  input.focus();
+
+  saveBtn.style.display = "inline";
+  editBtn.style.display = "none";
+}
+
+async function savePaymentAmount(index) {
+  const input = document.getElementById(`pay-amount-${index}`);
+  const amount = Number(input.value);
+
+  if (amount < 0) {
+    alert("Invalid amount");
+    return;
+  }
+
+  // 🔢 Calculate total payment after this change
+  let totalPaid = 0;
+
+  currentBill.paymentMode.forEach((p, i) => {
+    if (i === index) {
+      totalPaid += amount;        // new value
+    } else {
+      totalPaid += Number(p.amount || 0);
+    }
+  });
+
+  // 🚫 Overpayment check
+  if (totalPaid > currentBill.billTotal) {
+    alert(
+      `Total payment (₹${totalPaid}) exceeds bill total (₹${currentBill.billTotal})`
+    );
+    return;
+  }
+
+  // ✅ Save to server
+  const res = await fetch(`/invoice/${currentBillId}/update-payment`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ index, amount }),
+  });
+
+  const updatedBill = await res.json();
+  loadBill(updatedBill);
+}
+
+//Bill QR----------------------------------------------------------------------------------------------------------------------------------
+
+function renderBillQR(billNumber) {
+  const qrDiv = document.getElementById("bill-qr");
+  if (!qrDiv) return;
+
+  // Clear old QR (important when reloading bill)
+  qrDiv.innerHTML = "";
+
+  // Convert to string (explicit, safe)
+  const qrText = String(billNumber);
+
+  new QRCode(qrDiv, {
+    text: qrText,
+    width: 72,     // perfect for 80mm
+    height: 72,
+    correctLevel: QRCode.CorrectLevel.M,
+  });
+}
+
+
+//Complete Bill-------------------------------------------------------------------------------------------------------------------------
+async function completeBill(billId) {
+  const confirmDone = confirm("Complete this bill?");
+  if (!confirmDone) return;
+
+  try {
+
+    const date = new Date(currentBill.billDate || Date.now());
+  const dateStr = date.toLocaleDateString("en-GB");
+const timeStr = date.toLocaleTimeString("en-IN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+});
+
+    const res = await fetch(`/invoice/${billId}/complete`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dateStr, timeStr}),
+    });
+
+    const bill = await res.json();
+
+    if (!res.ok) {
+      alert(bill.message || "Failed to complete bill");
+      return;
+    }
+
+    // 🔁 Re-render bill (final state)
+    loadBill(bill);
+
+    // 🔒 Lock interactive elements
+    document
+      .querySelectorAll(
+        ".item-remove-button, .payment-edit-btn, .payment-add-row"
+      )
+      .forEach(el => (el.style.display = "none"));
+
+    // 🔄 Replace bill action buttons
+    const actionsContainer = document.getElementById("bill-actions-div");
+
+    actionsContainer.innerHTML = `
+        <button onclick="sendBillWhatsApp('${bill._id}')" disabled >📲 Send</button>
+        <button onclick="printBill()">🖨️ Print</button>
+         <button style="text-align:center"  onclick="closeBill()">🔙Back</button>
+    `;
+
+  } catch (err) {
+    console.error(err);
+    alert("Error completing bill");
+  }
+}
+
+
+
+//ActionButtons-------------------------------------------------------------------------------------------------------------------------
+async function checkActionButtons() {
+  if (!currentBill) return;
+
+  const addItemBtn = document.getElementById("btn-add-item");
+  const addCustomerBtn = document.getElementById("btn-add-customer");
+  const doneBtn = document.getElementById("btn-done");
+  const cancelBtn = document.getElementById("btn-cancel");
+
+  /* 1️⃣ Add Item → ALWAYS enabled */
+  if (addItemBtn) {
+    addItemBtn.disabled = false;
+  }
+
+  /* 2️⃣ Add Customer Detail
+     Enabled ONLY if customer number is NOT present */
+  if (addCustomerBtn) {
+    addCustomerBtn.disabled = !!currentBill.customerNo;
+  }
+
+  /* 3️⃣ Done button conditions */
+  let canComplete = true;
+
+  // a) At least 1 item in bill
+  if (!currentBill.purchaseItems || currentBill.purchaseItems.length === 0) {
+    canComplete = false;
+  }
+
+  // b) Total payment must equal bill total
+  const totalPaid = (currentBill.paymentMode || []).reduce(
+    (sum, p) => sum + Number(p.amount || 0),
+    0
+  );
+
+  if (totalPaid !== currentBill.billTotal) {
+    canComplete = false;
+  }
+
+  if (doneBtn) {
+    doneBtn.disabled = !canComplete;
+  }
+
+  /* 4️⃣ Cancel → ALWAYS enabled */
+  if (cancelBtn) {
+    cancelBtn.disabled = false;
+  }
+
+  if(currentBill.billStatus=="Completed"){
+    addItemBtn.disabled = true;
+    addCustomerBtn.disabled=true;
+    doneBtn.disabled=true;
+    cancelBtn.disabled=true;
+    // 🔒 Lock interactive elements
+    document
+      .querySelectorAll(
+        ".item-remove-button, .payment-edit-btn, .payment-add-row"
+      )
+      .forEach(el => (el.style.display = "none"));
+  }
+
+
+
+
+  console.log("Button Availability checked")
+
+
+}
+
+
+//Cancel the Preparing Bill-----------------------------------------------------------------------------------------------------------------
+
+async function cancelBill(billId) {
+  const confirmCancel = confirm(
+    "Cancel this bill? All data will be lost."
+  );
+
+  if (!confirmCancel) return;
+
+  try {
+  const res = await fetch(`/invoice/${billId}/cancel`, {
+    method: "DELETE",
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    // Not 2xx: error case (401, 404, 400, 500)
+    alert(data.message || `Failed to cancel bill (HTTP ${res.status})`);
+    return;
+  }
+
+  // Now we know it's 200 + success
+  if (data.message !== "Bill cancelled and deleted successfully") {
+    // Optional: Extra safety check, but unlikely now
+    console.warn('Unexpected success message:', data.message);
+  }
+
+  // Success: reload, etc.
+  window.location.reload();
+  // ... rest
+} catch (err) {
+  console.error(err);
+  alert("Error cancelling bill");
+}
+}
+
+
+//Bill Printing-------------------------------------------------------------------------------------------------------------------------------
+function printBill() {
+  //applyDynamicPageSize();
+
+  // Give browser one tick to reflow
+  setTimeout(() => {
+    window.print();
+  }, 500);
+}
+
+// function printBill() {
+//   // 1️⃣ Wait for DOM to fully settle
+//   requestAnimationFrame(() => {
+//     requestAnimationFrame(() => {
+//       applyDynamicPrintCSS();
+
+//       // 2️⃣ Give browser time to reflow @page
+//       setTimeout(() => {
+//         window.print();
+//       }, 60);
+//     });
+//   });
+// }
+
+
+// function applyDynamicPageSize() {
+//   const billHeight = getBillHeightMM();
+
+//   let style = document.getElementById("dynamic-print-style");
+//   if (!style) {
+//     style = document.createElement("style");
+//     style.id = "dynamic-print-style";
+//     document.head.appendChild(style);
+//   }
+
+//   style.innerHTML = `
+//     @media print {
+//       @page {
+//         width:80mm !important;
+//         height: ${billHeight+10}mm !important;
+//         margin: 0;
+//       }
+//     }
+//   `;
+// }
+
+
+function getBillHeightMM() {
+  const bill = document.getElementById("bill-80mm");
+  if (!bill) return 120; // fallback
+
+  const pxHeight = bill.scrollHeight;
+  const mmHeight = pxHeight * 0.264583; // px → mm
+  return Math.ceil(mmHeight);
+}
+
+//List of Invoices----------------------------------------------------------------------------------------------------------------------------
+
+let invoiceList = [];
+
+async function fetchInvoices(filter = "all") {
+  try {
+    const res = await fetch(`/invoice/list?filter=${filter}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.message || "Failed to load invoices");
+      return;
+    }
+
+    // Store for UI rendering later
+    invoiceList = data;
+
+    renderInvoiceList(invoiceList);
+
+    console.log("Invoices loaded:", invoiceList);
+
+    // UI rendering will be done later
+    // renderInvoiceList(invoiceList);
+
+  } catch (err) {
+    console.error("Error fetching invoices:", err);
+    alert("Error loading invoices");
+  }
+}
+
+function renderInvoiceList(invoices) {
+  const container = document.getElementById("inv-list-body");
+  const footer = document.getElementById("inv-list-footer"); // 🔹 NEW
+  footer.innerHTML="";
+  container.innerHTML = "";
+
+  if (!invoices || invoices.length === 0) {
+    container.innerHTML = `<p style="text-align:center;">No invoices found</p>`;
+    return;
+  }
+
+  // -------------------------
+  // Helpers (self-contained)
+  // -------------------------
+  function getPaymentSummary(payments = []) {
+    return (payments || []).reduce(
+      (acc, p) => {
+        const mode = (p.mode || "").toString().toUpperCase();
+        const amt = Number(p.amount) || 0;
+        if (mode === "CASH") acc.cash += amt;
+        else if (mode === "UPI") acc.upi += amt;
+        else if (mode === "CARD") acc.card += amt;
+        return acc;
+      },
+      { cash: 0, upi: 0, card: 0 }
+    );
+  }
+
+  function renderPaymentIcon(svgHtml, amount) {
+    if (!amount || Number(amount) <= 0) return "";
+    return `${svgHtml} : <span style="margin: 0 4px; white-space: nowrap;">₹${amount}</span>`;
+  }
+
+  // -------------------------
+  // SVG constants
+  // -------------------------
+  const CASH_SVG = `
+    <svg class="w-[20px] h-[20px] text-gray-800 dark:text-white" width="20px" height="20px"
+      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
+        d="M8 7V6a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1M3 18v-7a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm8-3.5a1.5 1.5 0 1 1-3 0Z"/>
+    </svg>
+  `;
+
+  const UPI_SVG = `
+    <svg class="w-[20px] h-[20px] text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24">
+  <path stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4Zm10 10h6v6h-6v-6Zm0-10h6v6h-6V4Zm-4 10h.01v.01H10V14Zm0 4h.01v.01H10V18Zm-3 2h.01v.01H7V20Zm0-4h.01v.01H7V16Zm-3 2h.01v.01H4V18Zm0-4h.01v.01H4V14Z"/>
+  <path stroke="currentColor" stroke-linejoin="round" stroke-width="2" d="M7 7h.01v.01H7V7Zm10 10h.01v.01H17V17Z"/>
+</svg>
+
+  `;
+
+  const CARD_SVG = `
+    <svg class="w-[20px] h-[20px] text-gray-800 dark:text-white" width="20px" height="20px"
+      xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M3 10h18M6 14h2m3 0h5M3 7v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H4Z"/>
+    </svg>
+  `;
+
+  // 🔹 FOOTER TOTALS
+  let totalCash = 0, totalUpi = 0, totalCard = 0;
+
+  // -------------------------
+  // Render each invoice
+  // -------------------------
+  invoices.forEach((bill, index) => {
+    const billDiv = document.createElement("div");
+    billDiv.className = "invoice-card";
+
+    const { cash, upi, card } = getPaymentSummary(bill.paymentMode || []);
+
+    // 🔹 accumulate footer totals
+    totalCash += cash;
+    totalUpi += upi;
+    totalCard += card;
+
+    // build payment row only with non-zero amounts
+    const parts = [];
+    if (cash > 0) parts.push(renderPaymentIcon(CASH_SVG, cash));
+    if (upi > 0) parts.push(renderPaymentIcon(UPI_SVG, upi));
+    if (card > 0) parts.push(renderPaymentIcon(CARD_SVG, card));
+    const paymentRow = parts.length ? `[${parts.join(" ")}]` : "";
+
+    billDiv.innerHTML = `
+      <div class="invoice-header">
+        <div style="width:100%">
+          <div style="display: flex; align-items: center; justify-content:space-between">
+            <div style="display: flex; align-items: center;">
+              <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M10 3v4a1 1 0 0 1-1 1H5m8-2h3m-3 3h3m-4 3v6m4-3H8M19 4v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7.914a1 1 0 0 1 .293-.707l3.914-3.914A1 1 0 0 1 9.914 3H18a1 1 0 0 1 1 1ZM8 12v6h8v-6H8Z"/>
+              </svg>
+              <strong style="margin-left:8px">#${bill.billNumber}</strong>
+            </div>
+
+            <div style="display: flex; align-items: center;">
+              <p style="display: flex; align-items: center; gap:2px; margin:0;">
+                ${paymentRow}
+              </p>
+
+              <strong style="min-width: 44px; text-align:right;margin-left:4px">₹ ${bill.billTotal}</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center;">
+            <small>${bill.billDate} • ${bill.billTime}</small>
+            <button id="inv-details-toggler-${index}"  onclick="toggleInvoiceDetails(${index})">▸</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="invoice-details" id="inv-details-${index}" style="flex-direction:column" >
+        ${renderInvoiceItems ? renderInvoiceItems(bill.purchaseItems || []) : ""}
+        ${renderInvoicePayments ? renderInvoicePayments(bill.paymentMode || [],bill.billNumber) : ""}
+      </div>
+    `;
+
+    container.appendChild(billDiv);
+  });
+
+   // -------------------------
+  // 🔹 FOOTER RENDER
+  // -------------------------
+  const grandTotal = totalCash + totalUpi + totalCard;
+
+footer.innerHTML = `
+  <div style="
+    border-top:1px solid #ddd;
+    padding:10px;
+    cursor:pointer;
+    user-select:none;
+  " onclick="toggleFooterDetails()">
+
+    <!-- COLLAPSED ROW -->
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    ">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="inv-footer-arrow">▸</span>
+        <strong>Total</strong>
+      </div>
+      <strong>₹ ${grandTotal}</strong>
+    </div>
+
+    <!-- EXPANDED DETAILS -->
+    <div id="inv-footer-details" style="
+      display:none;
+      margin-top:8px;
+      padding-left:16px;
+    ">
+      <div style="display:flex;gap:12px;align-items:center;margin-top:4px;">
+       Cash ${renderPaymentIcon(CASH_SVG, totalCash)}
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:4px;">
+        UPI &nbsp; ${renderPaymentIcon(UPI_SVG, totalUpi)}
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:4px;">
+        Card ${renderPaymentIcon(CARD_SVG, totalCard)}
+      </div>
+    </div>
+
+  </div>
+`;
+
+
+
+}
+
+
+
+function renderInvoiceItems(items) {
+  if (!items.length) return `<p>No items</p>`;
+
+  return `
+    <div class="inv-section">
+      <strong>Items</strong>
+      ${items
+        .map(
+          item => `
+          <div class="inv-row">
+            <span>${item.itemName} (${item.itemSize})</span>
+            <span>${item.itemQuantity} × ₹${item.itemPrice}</span>
+          </div>
+        `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+
+function renderInvoicePayments(payments,billNumber) {
+  if (!payments.length) return `<p>No payment info</p>`;
+
+  return `
+    <div class="inv-section">
+      <strong>Payment</strong>
+      ${payments
+        .map(
+          p => `
+          <div class="inv-row">
+            <span>${p.mode}</span>
+            <span>₹ ${p.amount}</span>
+          </div>
+        `
+        )
+        .join("")}
+    </div>
+     <button style="margin-top: 2px;width: 70px;padding: 2px 6px;"  onclick="reloadBill(${billNumber})">👁 View</button>
+  `;
+}
+
+
+function toggleInvoiceDetails(index) {
+
+  const toggler = document.getElementById(`inv-details-toggler-${index}`);
+  if (!toggler) return;
+
+  // toggle class
+  toggler.classList.toggle("toggled");
+
+  const div = document.getElementById(`inv-details-${index}`);
+  if (!div) return;
+
+  div.style.display =
+    div.style.display === "flex" ? "none" : "flex";
+}
+
+
+function toggleFooterDetails() {
+  const details = document.getElementById("inv-footer-details");
+  const arrow = document.getElementById("inv-footer-arrow");
+
+  const isOpen = details.style.display === "block";
+  details.style.display = isOpen ? "none" : "block";
+  arrow.textContent = isOpen ? "▸" : "▾";
+}
+
+
+//View and Close Bill
+
+async function reloadBill(billNumber){
+  const bill = invoiceList.find(b => b.billNumber === billNumber);
+  await loadBill(bill);
+  // 🔄 Replace bill action buttons
+  const actionsContainer = document.getElementById("bill-actions-div");
+
+actionsContainer.innerHTML = `
+    <button onclick="sendBillWhatsApp('${bill._id}')" disabled>📲 Send</button>
+    <button onclick="printBill()">🖨️ Print</button>
+     <button style="text-align:center"  onclick="closeBill()">🔙Back</button>
+`;
+
+
+}
+
+async function closeBill(){
+  document.getElementById("bill-back").classList.add("hidden");
+  const container = document.getElementById("bill-80mm");
+  if (!container) return;
+
+  // Clear previous bill
+  container.innerHTML = "";
+  fetchInvoices("today");
+}
+
+//BIll Return Handeling--------------------------------------------------------------------------------------------------------------------
+const returnState = {
+  bill: null,
+  type: null, // full | partial
+  tracker: {},
+  scanner: null,
+};
+
+// 🔁 Open Return Modal
+function processReturn() {
+  document.getElementById("return-modal").classList.remove("hidden");
+
+  document.getElementById("return-step-bill").style.display = "block";
+  document.getElementById("return-step-type").style.display = "none";
+  document.getElementById("return-step-items").style.display = "none";
+
+  document.getElementById("return-bill-input").value = "";
+
+  returnState.bill = null;
+  returnState.type = null;
+  returnState.tracker = {};
+}
+
+// ❌ Close Modal
+function closeReturnModal() {
+  document.getElementById("return-modal").classList.add("hidden");
+
+  if (returnState.scanner) {
+    returnState.scanner.stop().catch(() => {});
+    returnState.scanner = null;
+  }
+}
+
+// 📷 Scan Bill Number
+function openReturnScanner() {
+  document.getElementById("return-scan-area").style.display = "block";
+
+  returnState.scanner = new Html5Qrcode("return-qr-reader");
+
+  returnState.scanner.start(
+    { facingMode: "environment" },
+    { fps: 15, qrbox: 200 },
+    text => {
+      document.getElementById("return-bill-input").value = text;
+      returnState.scanner.stop();
+    }
+  );
+}
+
+// 📦 Fetch Bill & Init Tracker
+async function fetchReturnBill() {
+  const billNo = document.getElementById("return-bill-input").value.trim();
+  if (!billNo) return alert("Enter bill number");
+
+  try {
+    const res = await fetch(`/invoice/bill-details/${billNo}`);
+    const bill = await res.json();
+
+    if (!res.ok) return alert(bill.message || "Bill not found");
+
+    returnState.bill = bill;
+    returnState.tracker = {};
+
+    bill.purchaseItems.forEach(i => {
+      const key = `${i.itemName}__${i.itemSize}`;
+      returnState.tracker[key] = {
+        name: i.itemName,
+        size: i.itemSize,
+        max: i.itemQuantity,
+        returned: 0,
+      };
+    });
+
+    document.getElementById("return-step-bill").style.display = "none";
+    document.getElementById("return-step-type").style.display = "block";
+  } catch (err) {
+    console.error(err);
+    alert("Failed to fetch bill");
+  }
+}
+
+// ✅ Select Return Type
+function confirmReturnType() {
+  const type = document.getElementById("return-type").value;
+  if (!type) return alert("Select return type");
+
+  returnState.type = type;
+
+  document.getElementById("return-step-type").style.display = "none";
+  document.getElementById("return-step-items").style.display = "block";
+
+  startReturnItemScan();
+}
+
+// 📷 Scan Return Items
+function startReturnItemScan() {
+  returnState.scanner = new Html5Qrcode("return-item-qr-reader");
+
+  returnState.scanner.start(
+    { facingMode: "environment" },
+    { fps: 15, qrbox: 200 },
+    qrText => {
+      const parsed = parseQR(qrText);
+      const key = `${parsed.name}__${parsed.size}`;
+      const item = returnState.tracker[key];
+
+      if (!item) return alert("Item not in bill");
+      if (item.returned >= item.max) return alert("Quantity exceeded");
+
+      item.returned++;
+
+      renderReturnPreview();
+      validateReturn();
+    }
+  );
+}
+
+// 🧠 QR Parser (OLD + NEW FORMAT)
+function parseQR(text) {
+  text = text.trim();
+
+  if (text.includes("-")) {
+    const p = text.split("-");
+    return { name: p[0].trim(), size: p[p.length - 1].trim() };
+  }
+
+  const p = text.split(" ");
+  return { name: p.slice(0, -1).join(" "), size: p.at(-1) };
+}
+
+// 👀 Preview Returned Items
+function renderReturnPreview() {
+  const div = document.getElementById("return-items-preview");
+  div.innerHTML = "";
+
+  Object.values(returnState.tracker).forEach(i => {
+    if (i.returned > 0) {
+      div.innerHTML += `
+        <div>${i.name} (${i.size}) : ${i.returned}/${i.max}</div>
+      `;
+    }
+  });
+}
+
+// ✅ Validate Full / Partial Return
+function validateReturn() {
+  const items = Object.values(returnState.tracker);
+
+  const valid =
+    returnState.type === "full"
+      ? items.every(i => i.returned === i.max)
+      : items.some(i => i.returned > 0);
+
+  document.querySelector("#return-step-items button").disabled = !valid;
+}
+
+
+
+
+
+
+
+
+
+
+
+      </script>
+</body>
+</html>

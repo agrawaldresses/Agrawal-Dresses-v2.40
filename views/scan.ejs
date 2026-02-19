@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/icons/logo.png" type="image/x-icon">
+    <title>Stock Manager</title>
+    <meta name="robots" content="index, follow" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/index.css">
+
+    <style>
+        #content {
+            margin-top: 60px;
+            height: calc(100vh - 110px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 96%;
+            margin: 0 auto;
+        }
+
+        .buttons {
+            padding-top: 16px;
+            display: flex;
+            width: 100%;
+            justify-content: space-evenly;
+        }
+
+        .submit {
+            border: none;
+            padding: 6px 24px;
+            font-family: Bitter;
+            background-color: #ccd5ae;
+            border-radius: 20px;
+            font-size: 22px;
+            margin-top: 22px;
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #qr-reader {
+            width: 300px;
+            height: auto;
+            border: 2px solid #000000;
+            position: relative;
+            min-height: 225px;
+        }
+
+        /* Modal overlay: full-screen semi-transparent background */
+        .modal-overlay,
+        .modal-overlay2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            /* Hidden by default */
+            justify-content: center;
+            /* Center horizontally */
+            align-items: center;
+            /* Center vertically */
+            z-index: 1000;
+            /* On top of everything */
+        }
+
+        /* Inner modal box */
+        .modal-content,
+        .response-modal-content {
+            background-color: #fefae0;
+            padding: 20px 30px;
+            border-radius: 8px;
+            max-width: 320px;
+            width: 60%;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+
+        .response-modal-content button {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .response-modal-content p {
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        #product-details{
+            text-align: left;
+            font-size: 16px;
+        }
+
+        /* Button container */
+        .modal-buttons {
+            display: flex;
+            justify-content: space-evenly;
+        }
+
+        /* Common button style */
+        .btn {
+            padding: 8px 16px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Yes button */
+        #confirm-yes {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        /* Cancel button */
+        .btn-cancel {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="l-nav">&nbsp; Agrawal Dresses</div>
+        <div class="r-nav">
+            <% if (!user) { %>
+                <div onclick="loginForm(1)"><a>Login</a></div>
+                <% } else { %>
+
+                    <% } %>
+        </div>
+    </nav>
+
+    <div id="content">
+        <div class="container">
+
+            <!-- QR Code Scanner Section -->
+            <div class="section" id="scn-section">
+                <!-- <h2 style="text-align: center;">Sale</h2> -->
+                <div id="qr-reader"></div>
+                <div id="scanned-result">
+                    <p style="display: none;"></p><a href="#" id="scanned-link"></a>
+                </div>
+                <div class="buttons">
+
+                    <button onclick="startSaleScan()" class="submit">Sale</button>
+                    <button onclick="startReturnScan()" class="submit">Return</button>
+
+                </div>
+
+
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="modal-overlay">
+        <div class="modal-content">
+            <p>Do you want to record this sale?</p>
+            <div class="modal-buttons">
+                <button id="confirm-yes" class="btn">Confirm</button>
+                <button id="confirm-cancel" class="btn btn-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Sale Response Modal -->
+    <div id="response-modal" class="modal-overlay2">
+        <div class="response-modal-content" id="response-modal-content">
+        </div>
+    </div>
+
+
+
+
+
+
+    <%- include('components/footer-structure') %>
+        <%- include('components/loader') %>
+            <!-- Html5Qrcode Library for QR Code Scanning -->
+            <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    SetUpFooter(2);
+                })
+
+                //Scanner------------------------------------------------------------------------------------------------------
+                let html5QrCode;
+                let isScanning = false;
+                let lastDecodedText = null;
+                // "sale" or "return"
+                let scanMode = 'sale';
+
+                function startSaleScan() {
+                    scanMode = 'sale';
+                    startScan();
+                }
+
+                function startReturnScan() {
+                    scanMode = 'return';
+                    startScan();
+                }
+
+                function startScan() {
+                    if (typeof Html5Qrcode === 'undefined') {
+                        console.error("Html5Qrcode library is not loaded.");
+                        return;
+                    }
+                    if (isScanning) {
+                        console.warn("Scanning is already in progress.");
+                        return;
+                    }
+                    // lazy‑init the scanner
+                    html5QrCode = html5QrCode || new Html5Qrcode("qr-reader");
+
+                    html5QrCode.start(
+                        { facingMode: "environment" },
+                        { fps: 20, qrbox: { width: 200, height: 250 } },
+
+                        (decodedText, decodedResult) => {
+                            lastDecodedText = decodedText;
+                            // show link
+                            const linkEl = document.getElementById('scanned-link');
+                            linkEl.innerText = decodedText;
+                            linkEl.href = decodedText;
+                            linkEl.parentNode.querySelector('p').style.display = 'inline';
+
+                            // update and show the same modal
+                            const modal = document.getElementById('confirmation-modal');
+                            modal.querySelector('p').innerText =
+                                scanMode === 'sale'
+                                    ? 'Do you want to record this sale?'
+                                    : 'Do you want to record this return?';
+                            modal.style.display = 'flex';
+                            stopScan();
+                            attachModalHandlers();
+                        }
+                    ).catch(err => {
+                        console.error("Error starting QR code scanning:", err);
+                    });
+
+                    isScanning = true;
+                }
+
+                function stopScan() {
+                    if (!isScanning) return;
+                    html5QrCode
+                        .stop()
+                        .then(() => {
+                            html5QrCode.clear();
+                            isScanning = false;
+                        })
+                        .catch(err => console.error("Error stopping scanning:", err));
+                }
+
+                // we clear+re‑attach so clicks never double‑fire
+                function attachModalHandlers() {
+                    const yesBtn = document.getElementById('confirm-yes');
+                    const cancelBtn = document.getElementById('confirm-cancel');
+
+                    yesBtn.replaceWith(yesBtn.cloneNode(true));
+                    cancelBtn.replaceWith(cancelBtn.cloneNode(true));
+
+                    document.getElementById('confirm-yes').addEventListener('click', () => {
+                        sendToServer(lastDecodedText);
+                        closeModal();
+                    });
+                    document.getElementById('confirm-cancel').addEventListener('click', () => {
+                        closeModal();
+                    });
+                }
+
+                function closeModal() {
+                    document.getElementById('confirmation-modal').style.display = 'none';
+                    stopScan();
+                }
+
+                function closeConfirmModal() {
+                    document.getElementById('response-modal').style.display = 'none';
+                    stopScan();
+                }
+
+                function sendToServer(qrString) {
+                    document.getElementById('loading-overlay').style.display = 'flex';
+                    const url = scanMode === 'sale' ? '/sale/scan' : '/return/scan';
+                    fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ qr: qrString })
+                    })
+                        .then(async res => {
+                            const data = await res.json();
+                            if (!res.ok) {
+                                document.getElementById('loading-overlay').style.display = 'none';
+                                //alert(data.error || `Server error ${res.status}`);
+                                const modal = document.getElementById('response-modal');
+                                modal.style.display = 'flex';
+                                let content = document.getElementById("response-modal-content");
+                                let productDetails = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n')
+                                content.innerHTML = `
+                                <svg width="48px" height="48px" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" data-iconid="343068" data-svgname="Cross circle"><g fill="none" fill-rule="evenodd" stroke="#ff0000" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 2)" style="stroke: rgb(255, 0, 0); fill: none;" stroke-width="2"><circle cx="8.5" cy="8.5" r="8" stroke="#ff0000" stroke-width="2" fill="none" style="stroke: rgb(255, 0, 0); fill: none;"></circle><g transform="matrix(0 1 -1 0 17 0)" stroke="#ff0000" stroke-width="2" fill="none" style="stroke: rgb(255, 0, 0); fill: none;"> <path d="m5.5 11.5 6-6" stroke="#ff0000" stroke-width="2" fill="none" style="stroke: rgb(255, 0, 0); fill: none;"></path><path d="m5.5 5.5 6 6" stroke="#ff0000" stroke-width="2" fill="none" style="stroke: rgb(255, 0, 0); fill: none;"></path></g></g></svg>
+                                <p>${scanMode == "sale" ? `Sales Failed!!` : `Return Failed!!`}</p>
+                                <p id="product-details">${productDetails}</p>
+                                <button id="response-modal-btn" class="btn" onclick="closeConfirmModal()">Done</button>
+                                `
+                                return;
+                            }
+                            // customize alert text
+                            document.getElementById('loading-overlay').style.display = 'none';
+
+
+                            const modal = document.getElementById('response-modal');
+                            modal.style.display = 'flex';
+                            let content = document.getElementById("response-modal-content");
+
+                            const productName = data.productName || "N/A";
+                            const size = data.size || "N/A";
+                            const status = data.status || "N/A";
+
+                            // Build neat HTML with line breaks
+                            const productDetails = `
+                                <strong>Product:</strong> ${productName}<br>
+                                <strong>Size:</strong> ${size}<br>
+                                <strong>Status:</strong> ${status}`;
+
+
+
+                            content.innerHTML = `
+                                <svg width="48px" height="48px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" data-iconid="423632" data-svgname="Tick circle"><path d="M12 22.75C6.07 22.75 1.25 17.93 1.25 12C1.25 6.07 6.07 1.25 12 1.25C17.93 1.25 22.75 6.07 22.75 12C22.75 17.93 17.93 22.75 12 22.75ZM12 2.75C6.9 2.75 2.75 6.9 2.75 12C2.75 17.1 6.9 21.25 12 21.25C17.1 21.25 21.25 17.1 21.25 12C21.25 6.9 17.1 2.75 12 2.75Z" fill="#17b31d" style="fill: rgb(23, 179, 29);"></path><path d="M10.5795 15.5801C10.3795 15.5801 10.1895 15.5001 10.0495 15.3601L7.21945 12.5301C6.92945 12.2401 6.92945 11.7601 7.21945 11.4701C7.50945 11.1801 7.98945 11.1801 8.27945 11.4701L10.5795 13.7701L15.7195 8.6301C16.0095 8.3401 16.4895 8.3401 16.7795 8.6301C17.0695 8.9201 17.0695 9.4001 16.7795 9.6901L11.1095 15.3601C10.9695 15.5001 10.7795 15.5801 10.5795 15.5801Z" fill="#17b31d" style="fill: rgb(23, 179, 29);"></path></svg>
+                                <p>${scanMode == "sale" ? `Sales Completed!!` : `Return Completed!!`}</p>
+                                <p id="product-details">${productDetails}</p>
+                                <button id="response-modal-btn" class="btn" onclick="closeConfirmModal()" >Done</button>
+                                `
+
+
+                            //const verb = scanMode === 'sale' ? 'Sale successful' : 'Return processed';
+                            //alert(`✅ ${verb}:\n${Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n')}`);
+                        })
+                        .catch(err => {
+                            console.error("Error contacting server:", err);
+                            alert("Something went wrong. Please try again.");
+                        });
+                }
+
+
+
+
+            </script>
+</body>
+
+</html>

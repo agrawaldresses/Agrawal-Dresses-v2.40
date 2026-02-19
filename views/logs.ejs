@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/icons/logo.png" type="image/x-icon">
+    <title>Stock Manager-Logs</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/index.css">
+    <style>
+       
+#logs {
+  border-radius: 12px;
+  max-width: 700px;
+  margin: 60px auto;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+#logs ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#logs li {
+    border-bottom: 1px solid #ddd;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+#logs li strong {
+  color: #333;
+}
+
+#logs li span {
+  color: #555;
+}
+
+#logs p {
+  color: #666;
+  text-align: center;
+}
+
+  </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="l-nav">&nbsp; Agrawal Dresses</div>
+        <div class="r-nav">
+          <% if (!user) { %>
+            <div onclick="loginForm(1)"><a>Login</a></div>
+            <% } else { %>
+
+              <% } %>
+        </div>
+      </nav>
+
+    <div id="logs">
+        <% if (logs.length === 0) { %>
+          <p>No logs available.</p>
+        <% } else { %>
+            <ul class="log-list">
+                <% logs.forEach(log => { %>
+                  <li class="log-item">
+                    <div class="log-message"><%= log.message %></div>
+                    <div class="log-time">⏳ <%= log.createdAt %></div>
+                  </li>
+                <% }) %>
+              </ul>
+        <% } %>
+      </div>
+
+      <%- include('components/footer-structure') %>
+      <%- include('components/loader') %>
+      <script>
+         InitializeFooter();
+                function InitializeFooter() {
+                    console.log("Initialized Footer")
+
+                    document.getElementById('home-btn').addEventListener('click', function () {
+                        // Show the loading overlay
+                        document.getElementById('loading-overlay').style.display = 'flex';
+                        setTimeout(function () {
+                            window.location.href = '/';
+                        }, 750);  // 100ms delay so the overlay appears
+                    });
+
+
+                    document.getElementById('sale-btn').addEventListener('click', function () {
+                        // Show the loading overlay
+                        document.getElementById('loading-overlay').style.display = 'flex';
+                        setTimeout(function () {
+                            window.location.href = '/scan-sale';
+                        }, 750);  // 100ms delay so the overlay appears
+                    });
+
+                    document.getElementById('chart-btn').addEventListener('click', function () {
+                        // Show the loading overlay
+                        document.getElementById('loading-overlay').style.display = 'flex';
+                        setTimeout(function () {
+                            window.location.href = '/charts';
+                        }, 750);  // 100ms delay so the overlay appears
+                    });
+
+
+
+                    document.getElementById('add-product-btn').addEventListener('click', function () {
+                        // Show the loading overlay
+                        document.getElementById('loading-overlay').style.display = 'flex';
+                        setTimeout(function () {
+                            window.location.href = '/products';
+                        }, 750);  // 100ms delay so the overlay appears
+                    });
+
+
+
+
+
+                }
+
+      </script>
+    
+</body>
+</html>

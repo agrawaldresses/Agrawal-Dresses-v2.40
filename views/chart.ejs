@@ -1,0 +1,1096 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="shortcut icon" href="/icons/logo.png" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <title>Agrawal Dresses — Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/css/index.css" />
+  <style>
+    :root {
+      --card-bg: #fff;
+      --muted: #666;
+      --accent: #343a40;
+    }
+
+    body {
+      font-family: Inter, system-ui, Arial;
+      margin: 0;
+      padding: 0;
+      background-color: #fefae0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: calc(100% - 32px);
+      max-width: 1200px;
+      margin: 80px auto 0;
+      padding: 0 16px;
+    }
+
+    .container-div{
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(10, 10, 10, 0.04);
+      width: calc(100% - 48px);
+    }
+
+    .card-left{
+        width: 60%;
+        height: auto; /* allow growth */
+    }
+    .card-right{
+        width: 32%;
+        height: auto; /* allow growth */
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .right {
+      margin-left: auto;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    button {
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+    }
+
+    select,
+    input[type="date"] {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    .chart {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      margin-bottom: 80px;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .chart table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: center;
+      background: white;
+    }
+
+    .chart th,
+    .chart td {
+      padding: 8px 16px;
+      border: 1px solid #ddd;
+      font-size: 14px;
+      min-width: 80px;
+    }
+
+    .chart th:first-child,
+    .chart td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background-color: white;
+      box-shadow: 2px 0 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .chart thead th:first-child {
+    z-index: 5;
+}
+
+    .chart th:first-child {
+        background-color: #343a40;
+    }
+
+    .chart thead th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background-color: #343a40;
+      color: white;
+    }
+
+    .text-gray {
+      color: #888;
+    }
+
+    .text-green {
+      color: #28a745;
+      font-weight: bold;
+    }
+
+    .text-yellow {
+      color: #ffc107;
+      font-weight: bold;
+    }
+
+    .text-red {
+      color: #dc3545;
+      font-weight: bold;
+    }
+
+    .table-scroll {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+    }
+
+    .table-scroll table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .table-scroll th,
+    .table-scroll td {
+      padding: 4px 8px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+    }
+
+    .table-scroll th {
+      background-color: #f8f9fa;
+      font-weight: bold;
+    }
+  
+
+
+     @media (max-width: 768px) {
+        .container-div{
+            flex-direction: column;
+            gap: 16px;
+        }
+        .card-left{
+            padding: 8px;
+            width: calc(100% - 20px);
+        }
+        .card-right{
+            padding: 8px;
+            width: calc(100% - 20px);
+        }
+            .chart th,
+            .chart td {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+        }
+
+    
+
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <div class="l-nav">&nbsp; Agrawal Dresses</div>
+  </nav>
+
+  <div class="container">
+
+    <!-- Charts -->
+    <div class="container-div" id="tool1" style="margin-bottom:12px;">
+
+      <div class="card card-left">
+        <div style="margin-bottom:12px;">
+          <div class="row">
+            <div>
+              <div class="small">Date range</div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <input id="salesFromDate" type="date">
+                <input id="salesToDate" type="date">
+              </div>
+            </div>
+
+            <div>
+              <div class="small">Product</div>
+              <select id="salesProductFilter" style="margin-top:6px;">
+                <option value="__all__">All products</option>
+                <% products.forEach(p=> { %>
+                  <option value="<%= p.name.replace(/"/g,'') %>"><%= p.name %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="right">
+              <button id="salesApplyFilter">Apply</button>
+              <button id="salesResetFilter">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center">
+          <h4 style="margin:0;">Sales Overview</h4>
+          <select id="timeGrouping" class="small right" style="margin-left:auto;">
+            <option value="30days">30Day</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+        <canvas id="salesChart"></canvas>
+      </div>
+
+      <div class="card card-right">
+        <div style="display:flex; align-items:center; margin-bottom:6px;">
+          <h4 style="margin:0;">Stock Overview</h4>
+          <select id="stockProductFilter" class="small right" style="margin-left:auto;">
+            <option value="__all__">All products</option>
+            <% products.forEach(p=> { %>
+              <option value="<%= p.name.replace(/"/g,'') %>"><%= p.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <canvas id="stockChart" height="200"></canvas>
+        <div class="small" style="margin-top:8px;">
+          Low stock threshold:
+          <input id="lowStockThreshold" type="number" value="5" style="width:80px; margin-left:8px;">
+          <button id="applyLowThreshold">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container-div" id="tool2"  style="margin-bottom:12px;">
+      <!-- <div class="card card-left">
+        <div style="display:flex; align-items:center; margin-bottom:6px;">
+          <h4 style="margin:0;">Product Demand</h4>
+          <select id="demandProductFilter" class="small right" style="margin-left:auto;">
+            <option value="__all__">All products</option>
+            <% products.forEach(p=> { %>
+              <option value="<%= p.name.replace(/"/g,'') %>"><%= p.name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <canvas id="demandChart" height="180"></canvas>
+      </div> -->
+
+      <div class="card card-left">
+
+        <!-- Filters -->
+        <div style="margin-bottom:12px;">
+          <div class="row">
+      
+            <!-- Date Range -->
+            <div>
+              <div class="small">Date range</div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <input id="demandFromDate" type="date">
+                <input id="demandToDate" type="date">
+              </div>
+            </div>
+      
+            <!-- Product Filter -->
+            <div>
+              <div class="small">Product</div>
+              <select id="demandProductFilter" style="margin-top:6px;">
+                <option value="__all__">All products</option>
+                <% products.forEach(p=> { %>
+                  <option value="<%= p.name.replace(/"/g,'') %>">
+                    <%= p.name %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+      
+            <!-- Actions -->
+            <div class="right">
+              <button id="demandApplyFilter">Apply</button>
+              <button id="demandResetFilter">Reset</button>
+            </div>
+      
+          </div>
+        </div>
+      
+        <!-- Header -->
+        <div style="display:flex; align-items:center; margin-bottom:6px;">
+          <h4 style="margin:0;">Product Demand</h4>
+        </div>
+      
+        <!-- Chart -->
+        <canvas id="demandChart" height="180"></canvas>
+      
+      </div>      
+
+      <div class="card card-right">
+        <h4 style="margin:0 0 8px 0;">Top Products & Low Stock</h4>
+        <div class="small">Top sellers overall</div>
+        <div id="topList" class="table-scroll" style="margin-top:8px;"></div>
+        <hr style="margin:8px 0;">
+        <div class="small">Low stock high-demand sizes</div>
+        <div id="lowStockList" class="table-scroll" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div class="chart" id="chart">
+      <table cellspacing="0" cellpadding="8">
+        <thead>
+          <tr>
+            <th>Size ↓ / Product →</th>
+            <% products.forEach(product=> { %>
+              <th><%= product.name %></th>
+            <% }) %>
+          </tr>
+        </thead>
+        <tbody>
+            <% sizes.forEach(size => { %>
+              <tr>
+                <td><%= size %></td>
+                <% products.forEach(product => {
+                  const sizeData = product.type.find(t => parseInt(t.size) === size);
+                  const qty = sizeData ? sizeData.quantity : 0;
+          
+                  let colorClass = "text-gray";
+                  if (qty > 12) colorClass = "text-green";
+                  else if (qty >= 5) colorClass = "text-yellow";
+                  else if (qty >= 1) colorClass = "text-red";
+                %>
+                  <td><span class="<%= colorClass %>"><%= qty %></span></td>
+                <% }) %>
+              </tr>
+            <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <%- include('components/footer-structure') %>
+  <%- include('components/loader') %>
+
+  <script>
+    const PRODUCTS = <%- JSON.stringify(products) %>;
+    const SIZES = <%- JSON.stringify(sizes) %>;
+    let allEvents = [];
+    let salesFilter = { from: null, to: null, product: '__all__' };
+    let demandFilter = {
+  product: '__all__',
+  from: null,
+  to: null
+};
+    let overallSalesByProduct = {};
+    let overallSalesPerProductSize = {};
+    let currentStockPerSize = {};
+    let stockChart = null, salesChart = null, demandChart = null;
+
+      if (rank !== "Admin") {
+        document.getElementById("tool1").style.display = "none";
+        document.getElementById("tool2").style.display = "none";
+        if(rank ==="User"){
+          document.getElementById("chart").style.display = "none";
+        }
+      }
+
+      // Cached elements and regex precompilation
+const SALE_REGEX   = /🛒\s*sale of\s*"(.+?)"\s*\(Size\s*([0-9]+)\)/i;
+const ADD_REGEX    = /➕\s*added stock to\s*"(.+?)"\s*\(Size\s*([0-9]+)\)\s*with\s*([0-9]+)/i;
+const RETURN_REGEX = /🔄\s*return of\s*"(.+?)"\s*\(Size\s*([0-9]+)\)/i;
+const REMOVE_REGEX = /➖\s*removed stock from\s*"(.+?)"\s*\(Size\s*([0-9]+)\)\s*—\s*([0-9]+)/i;
+
+async function loadLogsAndBuild() {
+  try {
+    document.getElementById('loading-overlay').style.display = 'flex';
+    const r = await fetch('/give-logs');
+    if (!r.ok) throw new Error(`Server error: ${r.status}`);
+
+    const LOGS = await r.json();
+    if (!Array.isArray(LOGS) || LOGS.length === 0) {
+      alert("No logs found for this period.");
+      return;
+    }
+
+    const len = LOGS.length;
+    allEvents = new Array(len);
+
+    for (let i = 0; i < len; i++) {
+      const l = LOGS[i];
+      const msg = l.message || '';
+      const createdAt = new Date(l.createdAt?.$date || l.createdAt || Date.now());
+
+      let type = 'other', product = null, size = null, quantity = 1;
+
+      if (msg.includes('🛒')) {
+        const m = SALE_REGEX.exec(msg);
+        if (m) { type = 'sale'; product = m[1].trim(); size = +m[2]; }
+      } else if (msg.includes('➕')) {
+        const m = ADD_REGEX.exec(msg);
+        if (m) { type = 'add'; product = m[1].trim(); size = +m[2]; quantity = +m[3]; }
+      } else if (msg.includes('🔄')) {
+        const m = RETURN_REGEX.exec(msg);
+        if (m) { type = 'return'; product = m[1].trim(); size = +m[2]; }
+      } else if (msg.includes('➖')) {
+        const m = REMOVE_REGEX.exec(msg);
+        if (m) { type = 'remove'; product = m[1].trim(); size = +m[2]; quantity = +m[3]; }
+      }
+
+      allEvents[i] = { type, product, size, quantity, ts: createdAt };
+    }
+
+    computeCurrentStock();
+    computeOverall();
+
+  } catch (err) {
+    console.error("❌ Failed to load or parse logs:", err);
+    alert("Unable to load data. Please check your internet connection or try again later.");
+  } finally {
+    document.getElementById('loading-overlay').style.display = 'none';
+  }
+}
+
+
+      
+    function computeOverall() {
+      overallSalesByProduct = {};
+      overallSalesPerProductSize = {};
+      allEvents.forEach(ev => {
+        if (ev.type !== 'sale') return;
+        const p = ev.product;
+        overallSalesByProduct[p] = (overallSalesByProduct[p] || 0) + ev.quantity;
+        if (!overallSalesPerProductSize[p]) overallSalesPerProductSize[p] = {};
+        overallSalesPerProductSize[p][ev.size] = (overallSalesPerProductSize[p][ev.size] || 0) + ev.quantity;
+      });
+      renderDemandChart();
+      //renderTopLow()
+     
+      renderStockChart();
+      renderSalesChart();
+       renderOverallLists();
+    }
+
+    function computeCurrentStock() {
+  currentStockPerSize = {};
+
+  PRODUCTS.forEach(p => {
+    const pName = p.name.trim();
+    currentStockPerSize[pName] = {};
+
+    (p.type || []).forEach(t => {
+      const sz = parseInt(t.size);
+      if (!isNaN(sz)) {
+        const qty = parseInt(t.quantity) || 0;
+        currentStockPerSize[pName][sz] = qty;
+      }
+    });
+  });
+}
+
+//Sales Graph Building-------------------------------------------------------------------------------------------------------------------
+// Constants (global or module scope for reuse)
+const DAYS_BACK_MAP = {
+  '30days': 30,
+  'weekly': 28,
+  'monthly': 365,
+  'quarterly': 365 * 3,
+  'yearly': 365 * 5
+};
+
+// Helper: Compute start/end based on filter or default grouping period
+function getDateRange(grouping, salesFilter, now = new Date()) {
+  let start, end;
+  if (salesFilter.from && salesFilter.to) {
+    start = new Date(salesFilter.from);
+    end = new Date(salesFilter.to);
+  } else {
+    end = new Date(now.getTime());
+    end.setHours(23, 59, 59, 999); // End of day
+    const daysBack = DAYS_BACK_MAP[grouping] || DAYS_BACK_MAP.yearly;
+    start = new Date(end.getTime() - daysBack * 86400000);
+  }
+  start.setHours(0, 0, 0, 0); // Start of day
+  return { start, end };
+}
+
+// Helper: Get bucket key for an event timestamp (unifies grouping logic)
+function getBucketKey(ts, grouping) {
+  const d = new Date(ts);
+  switch (grouping) {
+    case '30days':
+      return d.toISOString().split('T')[0]; // YYYY-MM-DD
+    case 'weekly': {
+      // Monday of the week
+      const day = d.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      monday.setHours(0, 0, 0, 0);
+      return monday.toISOString().split('T')[0];
+    }
+    case 'monthly':
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    case 'quarterly': {
+      const year = d.getFullYear();
+      const month = d.getMonth() + 1;
+      const quarter = Math.floor((month - 1) / 3) + 1;
+      return `${year}-Q${quarter}`;
+    }
+    case 'yearly':
+      return String(d.getFullYear());
+    default:
+      return 'other'; // Fallback (handle in caller if needed)
+  }
+}
+
+// Helper: Format label from bucket key (custom per grouping)
+function formatLabel(key, grouping) {
+  switch (grouping) {
+    case '30days':
+    case 'monthly':
+    case 'yearly':
+    case 'quarterly':
+      return key; // Raw key (e.g., '2023-01', '2023-Q1', '2023')
+    case 'weekly': {
+      const start = new Date(key);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      return `${start.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}–${end.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}`;
+    }
+    default:
+      return key;
+  }
+}
+
+function getKeyDate(key) {
+  if (key.includes('Q')) { // Quarterly: e.g., '2023-Q1' → mid-Q1 (Feb 15)
+    const [year, q] = key.split('-Q');
+    const month = (parseInt(q) - 1) * 3 + 2; // Q1: Feb (month 2), Q2: May, etc.
+    return new Date(parseInt(year), month - 1, 15); // Approximate mid-quarter
+  }
+  if (key.includes('-') && key.length === 7) { // Monthly: '2023-01' → Jan 1
+    const [year, month] = key.split('-').map(Number);
+    return new Date(year, month - 1, 1);
+  }
+  if (!key.includes('-')) { // Yearly: '2023' → Jan 1
+    return new Date(parseInt(key), 0, 1);
+  }
+  // Daily/Weekly: Direct parse (YYYY-MM-DD)
+  return new Date(key);
+}
+
+// Main function: Now direct—filter, bucket, sort/format
+function buildSalesSeries(grouping) {
+  const productFilter = salesFilter.product;  // From your global filter
+  const { start, end } = getDateRange(grouping, salesFilter);
+
+  // Filter relevant events: sales/returns for the product (all history, since returns can cross periods)
+  let relevantEvents = allEvents.filter(ev =>
+    ['sale', 'return'].includes(ev.type) &&
+    (productFilter === '__all__' || ev.product === productFilter)
+  );
+
+  if (relevantEvents.length === 0) {
+    return { labels: [], values: [], total: 0 };
+  }
+
+  // Sort chrono if needed (logs should be, but safe)
+  relevantEvents.sort((a, b) => a.ts - b.ts);
+
+  // Stacks: Map<key, Array<{ts: number, remaining: number}>>
+  const stacks = new Map();
+  // Nets: Map<ts.getTime(), number> — net qty attributed to that exact sale timestamp
+  const netByTime = new Map();
+
+  relevantEvents.forEach(ev => {
+    const key = `${ev.product}_${ev.size}`;
+    let stack = stacks.get(key) || [];
+    stacks.set(key, stack);
+
+    if (ev.type === 'sale') {
+      const t = ev.ts.getTime();
+      netByTime.set(t, (netByTime.get(t) || 0) + ev.quantity);
+      stack.push({ ts: t, remaining: ev.quantity });
+    } else if (ev.type === 'return') {
+      let remainingReturn = ev.quantity;
+      while (remainingReturn > 0 && stack.length > 0) {
+        const top = stack[stack.length - 1];
+        const match = Math.min(remainingReturn, top.remaining);
+        // Subtract from the *sale's* net
+        const currentNet = netByTime.get(top.ts) || 0;
+        netByTime.set(top.ts, currentNet - match);
+        remainingReturn -= match;
+        top.remaining -= match;
+        if (top.remaining <= 0) {
+          stack.pop();
+        }
+      }
+    }
+  });
+
+  // Now, extract period nets (only sales ts in [start, end])
+  const periodNets = Array.from(netByTime.entries()).filter(([t, net]) => {
+    const d = new Date(t);
+    return d >= start && d <= end;
+  });
+
+  if (periodNets.length === 0) {
+    return { labels: [], values: [], total: 0 };
+  }
+
+  // Group by bucket (sum nets in same bucket)
+  const grouped = periodNets.reduce((acc, [t, net]) => {
+    const d = new Date(t);
+    const key = getBucketKey(d, grouping);
+    acc[key] = (acc[key] || 0) + net;
+    return acc;
+  }, {});
+
+  // Sort keys chronologically
+  const sortedKeys = Object.keys(grouped)
+    .map(key => ({ key, date: getKeyDate(key) }))
+    .sort((a, b) => a.date - b.date)
+    .map(({ key }) => key);
+
+  const labels = sortedKeys.map(key => formatLabel(key, grouping));
+  const values = sortedKeys.map(key => grouped[key]);
+  const total = values.reduce((sum, val) => sum + val, 0);
+
+  return { labels, values, total };
+}
+
+    function renderSalesChart() {
+      const grouping = document.getElementById('timeGrouping').value;
+      const sales = buildSalesSeries(grouping);
+      if (salesChart) salesChart.destroy();
+      salesChart = new Chart(document.getElementById('salesChart'), {
+        type: 'line',
+        data: {
+  labels: sales.labels,
+  datasets: [{ label: 'Sales', data: sales.values, tension: 0.2 }]
+},
+options: {
+  responsive: true,
+  maintainAspectRatio: true
+}
+
+      });
+    }
+
+
+    function renderStockChart() {
+      const stockProduct = document.getElementById('stockProductFilter').value;
+      if (stockChart) stockChart.destroy();
+      let stockLabels = [], stockValues = [];
+      if (stockProduct === '__all__') {
+  // Compute total stock for each product directly from PRODUCTS
+  const entries = PRODUCTS.map(p => {
+    const totalStock = (p.type || []).reduce((sum, t) => {
+      const qty = parseInt(t.quantity) || 0;
+      return sum + qty;
+    }, 0);
+    return [p.name.trim(), totalStock];
+  });
+
+  stockLabels = entries.map(([name]) => name);
+  stockValues = entries.map(([_, total]) => total);
+} else {
+        const sizes = currentStockPerSize[stockProduct] || {};
+        stockLabels = Object.keys(sizes);
+        stockValues = Object.values(sizes);
+      }
+      stockChart = new Chart(document.getElementById('stockChart'), {
+        type: 'bar',
+        data: { labels: stockLabels, datasets: [{ label: 'Stock', data: stockValues }] },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+      });
+    }
+
+
+    //Demand Graph Loading Function
+//     function buildNetDemand() {
+//   // Map<Product, Map<Size, netQty>>
+//   const demandMap = new Map();
+
+//   // Stacks: Map<product_size, Array<{ remaining: number }>>
+//   const stacks = new Map();
+
+//   // Sort events chronologically
+//   const events = [...allEvents].sort((a, b) => a.ts - b.ts);
+
+//   events.forEach(ev => {
+//     if (!['sale', 'return'].includes(ev.type)) return;
+
+//     const psKey = `${ev.product}_${ev.size}`;
+//     let stack = stacks.get(psKey);
+//     if (!stack) {
+//       stack = [];
+//       stacks.set(psKey, stack);
+//     }
+
+//     if (!demandMap.has(ev.product)) {
+//       demandMap.set(ev.product, new Map());
+//     }
+//     const sizeMap = demandMap.get(ev.product);
+//     sizeMap.set(ev.size, sizeMap.get(ev.size) || 0);
+
+//     if (ev.type === 'sale') {
+//       stack.push({ remaining: ev.quantity });
+//       sizeMap.set(ev.size, sizeMap.get(ev.size) + ev.quantity);
+//     }
+
+//     if (ev.type === 'return') {
+//       let remainingReturn = ev.quantity;
+//       while (remainingReturn > 0 && stack.length > 0) {
+//         const top = stack[stack.length - 1];
+//         const used = Math.min(remainingReturn, top.remaining);
+
+//         sizeMap.set(ev.size, sizeMap.get(ev.size) - used);
+
+//         top.remaining -= used;
+//         remainingReturn -= used;
+
+//         if (top.remaining === 0) stack.pop();
+//       }
+//     }
+//   });
+
+//   return demandMap;
+// }
+
+function buildNetDemand(fromDate, toDate) {
+  const hasDateFilter = fromDate && toDate;
+  const start = hasDateFilter ? new Date(fromDate) : null;
+  const end   = hasDateFilter ? new Date(toDate)   : null;
+
+  // Map<Product, Map<Size, netQty>>
+  const demandMap = new Map();
+
+  // Stacks per product+size (FIFO)
+  // Map<product_size, Array<{ ts:number, remaining:number }>>
+  const stacks = new Map();
+
+  // Track net qty per sale timestamp
+  // Map<ts, { product, size, net }>
+  const netBySale = new Map();
+
+  // Always process full history (returns may come later)
+  const events = [...allEvents].sort((a, b) => a.ts - b.ts);
+
+  events.forEach(ev => {
+    if (!['sale', 'return'].includes(ev.type)) return;
+
+    const psKey = `${ev.product}_${ev.size}`;
+    let stack = stacks.get(psKey);
+    if (!stack) {
+      stack = [];
+      stacks.set(psKey, stack);
+    }
+
+    if (ev.type === 'sale') {
+      const t = ev.ts.getTime();
+
+      netBySale.set(t, {
+        product: ev.product,
+        size: ev.size,
+        net: ev.quantity
+      });
+
+      stack.push({ ts: t, remaining: ev.quantity });
+    }
+
+    if (ev.type === 'return') {
+      let remainingReturn = ev.quantity;
+
+      while (remainingReturn > 0 && stack.length > 0) {
+        const top = stack[stack.length - 1];
+        const used = Math.min(remainingReturn, top.remaining);
+
+        const saleRec = netBySale.get(top.ts);
+        if (saleRec) {
+          saleRec.net -= used;
+        }
+
+        top.remaining -= used;
+        remainingReturn -= used;
+
+        if (top.remaining === 0) stack.pop();
+      }
+    }
+  });
+
+  // Aggregate into demandMap, applying date filter if present
+  netBySale.forEach((rec, ts) => {
+    if (rec.net <= 0) return;
+
+    if (hasDateFilter) {
+      const d = new Date(ts);
+      if (d < start || d > end) return;
+    }
+
+    if (!demandMap.has(rec.product)) {
+      demandMap.set(rec.product, new Map());
+    }
+
+    const sizeMap = demandMap.get(rec.product);
+    sizeMap.set(rec.size, (sizeMap.get(rec.size) || 0) + rec.net);
+  });
+
+  return demandMap;
+}
+
+
+
+function renderDemandChart() {
+  const filteredProduct = demandFilter.product;
+  if (demandChart) demandChart.destroy();
+
+  //const netDemand = buildNetDemand();
+
+  const from = document.getElementById('demandFromDate').value;
+  const to   = document.getElementById('demandToDate').value;
+  const netDemand = buildNetDemand(from || null, to || null);
+
+  let demandLabels = [];
+  let demandValues = [];
+
+  if (filteredProduct === '__all__') {
+    // Product-wise net demand
+    const entries = Array.from(netDemand.entries()).map(
+      ([product, sizeMap]) => {
+        const total = Array.from(sizeMap.values())
+          .reduce((a, b) => a + b, 0);
+        return [product, total];
+      }
+    ).filter(e => e[1] > 0);
+
+    entries.sort((a, b) => b[1] - a[1]);
+
+    demandLabels = entries.map(e => e[0]);
+    demandValues = entries.map(e => e[1]);
+
+  } else {
+    // Size-wise net demand for selected product
+    const sizeMap = netDemand.get(filteredProduct) || new Map();
+
+    const entries = Array.from(sizeMap.entries())
+      .filter(e => e[1] > 0)
+      .sort((a, b) => a[0] - b[0]);
+
+    demandLabels = entries.map(e => e[0]);
+    demandValues = entries.map(e => e[1]);
+  }
+
+  demandChart = new Chart(document.getElementById('demandChart'), {
+    type: 'bar',
+    data: {
+      labels: demandLabels,
+      datasets: [{
+        label: 'Net units sold',
+        data: demandValues
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+function wireDemandFilters() {
+  const productEl = document.getElementById('demandProductFilter');
+  const fromEl = document.getElementById('demandFromDate');
+  const toEl = document.getElementById('demandToDate');
+  const applyBtn = document.getElementById('demandApplyFilter');
+  const resetBtn = document.getElementById('demandResetFilter');
+
+  // APPLY
+  applyBtn.addEventListener('click', (e) => {
+    e.preventDefault(); // 🔑 prevents form reload
+
+    demandFilter.product = productEl.value;
+    demandFilter.from = fromEl.value || null;
+    demandFilter.to = toEl.value || null;
+
+    renderDemandChart();
+  });
+
+  // PRODUCT CHANGE (instant apply)
+  productEl.addEventListener('change', () => {
+    demandFilter.product = productEl.value;
+    renderDemandChart();
+  });
+
+  // RESET (FIXED)
+  resetBtn.addEventListener('click', (e) => {
+    e.preventDefault(); // 🔑 important if inside form
+
+    // Reset state
+    demandFilter.product = '__all__';
+    demandFilter.from = null;
+    demandFilter.to = null;
+
+    // Reset UI
+    productEl.value = '__all__';
+    fromEl.value = '';
+    toEl.value = '';
+
+    renderDemandChart(); // 🔑 THIS makes it visible
+  });
+}
+
+
+    function renderOverallLists() {
+  const threshold = parseInt(document.getElementById('lowStockThreshold').value) || 5;
+
+  // Build global sales summary
+  const overallSalesByProduct = {};
+  const overallSalesPerProductSize = {};
+
+  allEvents.forEach(ev => {
+    if (ev.type !== 'sale') return;
+    const prod = (ev.product || '__unknown__').trim();  // Trim here too
+    const size = ev.size == null ? '__nosize__' : Number(ev.size);
+
+    overallSalesByProduct[prod] = (overallSalesByProduct[prod] || 0) + ev.quantity;
+
+    if (!overallSalesPerProductSize[prod]) overallSalesPerProductSize[prod] = {};
+    overallSalesPerProductSize[prod][size] = (overallSalesPerProductSize[prod][size] || 0) + ev.quantity;
+  });
+
+  // DEBUG: Check product name overlap
+  const productNamesFromSales = Object.keys(overallSalesPerProductSize);
+  const productNamesFromProducts = PRODUCTS.map(p => p.name.trim());  // Trim here too for consistency
+
+  // Find critical low stock high-demand sizes
+  const critical = [];
+
+  PRODUCTS.forEach(p => {
+    const pName = p.name.trim();  // Trim for consistency
+    const pSalesObj = overallSalesPerProductSize[pName] || {};
+    // normalize sales entries: keys are numbers
+    const sizesArr = Object.entries(pSalesObj)
+      .map(([s, sales]) => ({ size: (s === '__nosize__' ? s : Number(s)), sales: Number(sales) }))
+      .filter(x => x.size !== '__nosize__'); // ignore no-size entries for ranking
+
+    if (sizesArr.length === 0) {
+      //console.log(`[DEBUG] Skipping ${pName}: No sales sizes found`);
+      return;
+    }
+
+    sizesArr.sort((a, b) => b.sales - a.sales);
+    const top3Sizes = sizesArr.slice(0, 3).map(x => Number(x.size));
+
+    // Get stock safely
+    const stockObj = currentStockPerSize[pName] || {};
+    
+    // DEBUG: Log per-product details (safely)
+    if (top3Sizes.length > 0) {
+      top3Sizes.forEach(sz => {
+        const stock = stockObj[sz] || 0;
+        //console.log(`[DEBUG] Size ${sz}: stock=${stock} < ${threshold}? ${stock < threshold}`);
+      });
+    }
+
+    // ensure stock keys are numbers
+    Object.entries(stockObj).forEach(([szStr, stockValue]) => {
+      const sz = Number(szStr);
+      const stock = Number(stockValue) || 0;
+      if (top3Sizes.includes(sz) && stock < threshold) {
+        const salesForSize = Number(pSalesObj[sz] || 0);
+        const rank = top3Sizes.indexOf(sz) + 1;
+        critical.push({ product: pName, size: sz, stock, sales: salesForSize, rank });
+      }
+    });
+  });
+
+  critical.sort((a, b) => b.sales - a.sales);
+
+  // Top products list (overall)
+  const topProducts = Object.entries(overallSalesByProduct)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+
+  let topHtml = '<table><thead><tr><th>Product</th><th>Sales</th></tr></thead><tbody>';
+  topProducts.forEach(([p, s]) => {
+    topHtml += `<tr><td>${p}</td><td>${s}</td></tr>`;
+  });
+  topHtml += '</tbody></table>';
+  document.getElementById('topList').innerHTML = topHtml;
+
+  // Low stock high-demand list
+  let lowHtml = '<table><thead><tr><th>Product</th><th>Size</th><th>Stock</th><th>Sales (rank)</th></tr></thead><tbody>';
+  if (critical.length === 0) {
+    lowHtml += '<tr><td colspan="4" style="text-align:center; color:#888;">No critical items</td></tr>';
+  } else {
+    critical.forEach(c => {
+      lowHtml += `<tr><td>${c.product}</td><td>${c.size}</td><td><span class="text-red">${c.stock}</span></td><td>${c.sales} (#${c.rank})</td></tr>`;
+    });
+  }
+  lowHtml += '</tbody></table>';
+  document.getElementById('lowStockList').innerHTML = lowHtml;
+}
+    
+
+document.addEventListener('DOMContentLoaded', () => {
+
+      document.getElementById('salesApplyFilter').addEventListener('click', () => {
+        salesFilter.from = document.getElementById('salesFromDate').value ? new Date(document.getElementById('salesFromDate').value) : null;
+        salesFilter.to = document.getElementById('salesToDate').value ? new Date(document.getElementById('salesToDate').value) : null;
+        salesFilter.product = document.getElementById('salesProductFilter').value;
+        renderSalesChart();
+      });
+      document.getElementById('salesResetFilter').addEventListener('click', () => {
+        document.getElementById('salesFromDate').value = '';
+        document.getElementById('salesToDate').value = '';
+        document.getElementById('salesProductFilter').value = '__all__';
+        salesFilter = { from: null, to: null, product: '__all__' };
+        renderSalesChart();
+      });
+      document.getElementById('timeGrouping').addEventListener('change', renderSalesChart);
+      document.getElementById('stockProductFilter').addEventListener('change', renderStockChart);
+      document.getElementById('demandProductFilter').addEventListener('change', (e) => {
+        demandFilter.product = e.target.value;
+        renderDemandChart();
+      });
+      document.getElementById('applyLowThreshold').addEventListener('click', renderOverallLists);
+      loadLogsAndBuild();
+      SetUpFooter(5);
+
+      document.getElementById('demandApplyFilter')
+  .addEventListener('click', () => {
+
+    demandFilter.product =
+      document.getElementById('demandProductFilter').value;
+
+    const fromVal = document.getElementById('demandFromDate').value;
+    const toVal   = document.getElementById('demandToDate').value;
+
+    demandFilter.from = fromVal || null;
+    demandFilter.to   = toVal || null;
+
+    renderDemandChart(); // 🔑 THIS was missing
+   
+});
+
+wireDemandFilters();
+
+
+
+    });
+  </script>
+</body>
+</html>
